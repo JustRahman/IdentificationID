@@ -9,7 +9,7 @@ const COLUMNS: { title: string; links: { href: string; label: string }[] }[] = [
   {
     title: "Registry",
     links: [
-      { href: "/search", label: "Search products" },
+      { href: "/search", label: "Search" },
       { href: "/lookup", label: "Look up an ID" },
       { href: "/verification", label: "Verification" },
       { href: "/api", label: "API" },

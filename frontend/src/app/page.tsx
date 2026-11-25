@@ -9,6 +9,7 @@ import { RegistryShowcase } from "@/components/home/RegistryShowcase";
 import { OfferPricing } from "@/components/home/OfferPricing";
 import { FaqAndCta } from "@/components/home/FaqAndCta";
 import { getHomeData } from "@/components/home/data";
+import { registryBrowseEnabled } from "@/components/registry/visibility";
 
 // Title and description come from the root layout (unchanged); only the canonical is added here.
 export const metadata: Metadata = {
@@ -27,7 +28,7 @@ export default async function LandingPage() {
         <HomeHero preview={preview} examples={examples} />
         <HowItWorks />
         <WhyJoin />
-        <RegistryShowcase products={products} companies={companies} />
+        {registryBrowseEnabled(companies.length) && <RegistryShowcase products={products} companies={companies} />}
         {/* Feature-flagged, real customers only (hidden by default). */}
         <TrustedByManufacturers />
         <OfferPricing />

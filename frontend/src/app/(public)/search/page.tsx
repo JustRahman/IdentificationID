@@ -8,6 +8,7 @@ import { ButtonLink } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { IID_PATTERN, MID_PATTERN } from "@/components/ui/SearchBar";
 import { CompanyCard, ProductCard, type CompanyCardData, type ProductCardData } from "@/components/registry/RegistryCards";
+import { registryBrowseEnabled } from "@/components/registry/visibility";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api/v1";
 
@@ -134,6 +135,7 @@ function SearchPageContent() {
   const showRecommendations = !initialQ;
   const queryLabel = CATEGORY_LABELS[initialQ] ?? initialQ;
   const exampleIds = featured.slice(0, 2).map((f) => f.identification_id);
+  const browseOn = registryBrowseEnabled(companies.length);
   const nothingFound = !loading && searched && results.length === 0 && matchedCompanies.length === 0;
 
   return (
@@ -257,14 +259,30 @@ function SearchPageContent() {
                 icon="search"
                 title={`No results for "${queryLabel}"`}
                 description="Try a different name or brand, or paste an Identification ID (IID-XXXX-XXXX) or Manufacturer ID (MID-XXXX-XXXX) directly."
-                action={<ButtonLink href="/search" variant="secondary">Browse the registry</ButtonLink>}
+                action={<ButtonLink href="/lookup" variant="secondary">Look up an ID</ButtonLink>}
               />
             )}
           </>
         )}
 
-        {/* ── RECOMMENDATIONS (empty state) ── */}
-        {showRecommendations && (
+        {/* ── SEARCH GUIDE (shown until the registry is large enough to browse) ── */}
+        {showRecommendations && !loadingRecs && !browseOn && (
+          <section aria-label="How to search" className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            {[
+              { t: "Search by product", d: "Type a product name, brand or model to find its official manufacturer page.", c: "bg-blue-50 border-blue-100" },
+              { t: "Paste an ID", d: "Product IDs look like IID-XXXX-XXXX, manufacturer IDs like MID-XXXX-XXXX. Pasting one opens the page directly.", c: "bg-violet-50 border-violet-100" },
+              { t: "Scan the QR code", d: "The QR code on the product or packaging opens the same official page on your phone.", c: "bg-emerald-50 border-emerald-100" },
+            ].map((x) => (
+              <div key={x.t} className={`rounded-2xl border p-6 ${x.c}`}>
+                <h2 className="text-base font-semibold text-slate-900">{x.t}</h2>
+                <p className="mt-2 text-sm text-slate-600 leading-relaxed">{x.d}</p>
+              </div>
+            ))}
+          </section>
+        )}
+
+        {/* ── RECOMMENDATIONS (browse; only once the registry is large enough) ── */}
+        {showRecommendations && browseOn && (
           <>
             {/* Categories */}
             <section className="mb-14">
