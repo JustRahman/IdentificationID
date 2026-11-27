@@ -48,9 +48,23 @@ export function HomeHero({ preview, examples }: { preview: ProductData | null; e
           </h1>
 
           <p className="mt-5 text-base sm:text-xl text-slate-600 leading-relaxed max-w-2xl mx-auto text-pretty">
-            Identification ID is a global encyclopedia of manufacturers and products. Look up any registered company or
-            product by name or ID, with information published by the manufacturer.
+            Identification ID is a global encyclopedia of manufacturers and products.
           </p>
+          <ul className="mt-5 max-w-2xl mx-auto grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-left">
+            {[
+              { t: "Digital manufacturer passport", d: "a permanent Manufacturer ID", c: "bg-blue-500" },
+              { t: "Digital product passport", d: "an Identification ID and QR code for every product", c: "bg-violet-500" },
+              { t: "Search by ID", d: "find any manufacturer or product and see its official information", c: "bg-emerald-500" },
+              { t: "Built for discovery", d: "readable by search engines and AI tools, with marketplace-ready product data", c: "bg-amber-500" },
+            ].map((x) => (
+              <li key={x.t} className="flex items-start gap-2.5 rounded-xl bg-white/70 border border-white/80 px-3.5 py-2.5 text-sm sm:text-[15px] leading-snug text-slate-600 shadow-sm">
+                <span aria-hidden="true" className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${x.c}`} />
+                <span>
+                  <span className="font-semibold text-slate-900">{x.t}:</span> {x.d}
+                </span>
+              </li>
+            ))}
+          </ul>
 
           {/* floating search card with a soft colored glow */}
           <div className="relative mt-9 max-w-2xl mx-auto text-left">

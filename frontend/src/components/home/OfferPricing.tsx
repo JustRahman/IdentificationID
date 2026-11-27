@@ -11,6 +11,7 @@ const FREE_INCLUDES = [
   "3 product pages, each with an Identification ID and QR code",
   "No card needed, no automatic charge",
   "Registered before July 1, 2027? Your company stays in the registry permanently",
+  "After July 1, 2027 your Manufacturer ID and product pages stay online; a paid membership is needed only to add or edit products",
 ];
 
 const CHECK_COLORS = ["bg-blue-600", "bg-violet-600", "bg-emerald-600", "bg-amber-500"];

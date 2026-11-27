@@ -72,7 +72,7 @@ export function MembershipCard({
           </p>
           <p className="mt-1 text-xs font-medium text-indigo-700">Yearly recommended - save ${monthly * 12 - annual}</p>
           <Link href="/register" className={cn(btnBase, "mt-5 w-full focus-visible:outline-indigo-600", t.button)}>
-            Join the registry
+            Choose membership
           </Link>
         </div>
       </div>

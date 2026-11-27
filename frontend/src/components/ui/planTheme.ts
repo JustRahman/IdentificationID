@@ -39,7 +39,7 @@ export const PLAN_THEME: Record<PlanKey, PlanTheme> = {
     muted: "text-white/90",
     check: "text-white",
     button: "bg-white text-accent hover:bg-blue-50",
-    badge: { label: "Most popular", className: "bg-white text-accent ring-1 ring-blue-100" },
+    badge: { label: "Recommended", className: "bg-white text-accent ring-1 ring-blue-100" },
     selectedRing: "ring-blue-300",
     swatch: "bg-accent",
   },

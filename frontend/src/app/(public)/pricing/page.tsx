@@ -14,6 +14,7 @@ const FREE_INCLUDES = [
   "3 product pages, each with an Identification ID and QR code",
   "No card needed, no automatic charge",
   "Registered before July 1, 2027? Your company stays in the registry permanently",
+  "After July 1, 2027 your Manufacturer ID and product pages stay online; a paid membership is needed only to add or edit products",
 ];
 
 export default function PricingPage() {
@@ -143,7 +144,7 @@ export default function PricingPage() {
           </div>
           <PlanCardGrid />
           <p className="mt-8 text-sm text-slate-500">
-            Prices in USD. Product plans are annual subscriptions. API access is included with Best Value and Enterprise -{" "}
+            Prices in USD. Product plans are annual subscriptions. Example: 10 products on Standard = $30 per month (billed annually), plus the Registry Membership. API access is included with Best Value and Enterprise -{" "}
             <Link href="/api" className="text-accent hover:underline underline-offset-4">see the API</Link>.
           </p>
         </div>
