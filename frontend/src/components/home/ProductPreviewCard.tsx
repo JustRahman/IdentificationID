@@ -43,7 +43,9 @@ export function ProductPreviewCard({ product }: { product: ProductData | null })
               <span className="truncate">{url}</span>
             </span>
           </div>
-          <span className="w-12 hidden sm:block" aria-hidden="true" />
+          <span className="shrink-0 inline-flex items-center rounded-md bg-amber-100 text-amber-800 ring-1 ring-inset ring-amber-300 px-2 h-6 text-[11px] font-semibold uppercase tracking-wide">
+            Example
+          </span>
         </div>
 
         {/* page body */}
@@ -115,9 +117,9 @@ export function ProductPreviewCard({ product }: { product: ProductData | null })
 
       {p && (
         <p className="relative mt-5 text-center text-sm text-slate-500">
-          A real product page from the registry.{" "}
+          Example: this is how a product page looks in the registry.{" "}
           <Link href={`/p/${p.identification_id}`} className="text-accent font-medium hover:underline underline-offset-4">
-            Open it
+            Open the real page
           </Link>
         </p>
       )}
