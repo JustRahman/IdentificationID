@@ -10,7 +10,7 @@ const ITEMS = [
     title: "Register your company",
     text: "Get a permanent Manufacturer ID and a public company page that buyers, distributors and partners can find.",
     tint: "from-blue-50 to-white border-blue-100",
-    pos: "object-[50%_30%]",
+    pos: "object-[50%_68%]",
   },
   {
     src: "/images/home/product-passport.jpg",
