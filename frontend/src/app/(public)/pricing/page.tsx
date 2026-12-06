@@ -84,7 +84,7 @@ export default function PricingPage() {
             <div aria-hidden="true" className="absolute inset-x-0 top-0 h-1 bg-accent" />
             <div className="grid lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
               <div className="p-7 sm:p-10">
-                <Badge tone="info">Free registration offer</Badge>
+                <Badge tone="info">Free for manufacturers and brands</Badge>
                 <h2 className="mt-5 text-2xl sm:text-3xl font-semibold tracking-tight text-slate-900 leading-tight text-balance">
                   Manufacturer ID + 3 products
                   <span className="block text-slate-400">free until July 1, 2027</span>

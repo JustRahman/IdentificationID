@@ -9,7 +9,7 @@ const STEPS: { n: string; tone: Tone; title: string; desc: string; visual: React
   {
     n: "1",
     tone: "blue",
-    title: "Register your company",
+    title: "Register your company or brand",
     desc: "Create a free account and add your company details: legal name, country, website and contacts. No card needed.",
     visual: (
       <div className="space-y-2" aria-hidden="true">

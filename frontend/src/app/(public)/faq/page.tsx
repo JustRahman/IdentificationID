@@ -44,6 +44,10 @@ const faqs = [
         a: "Create an account, set up your company profile, then register your products - upload PDF manuals and photos, and each product gets its unique Identification ID. Until July 1, 2027 your Manufacturer ID and first 3 products are free with no card needed; for more products choose a plan and complete the payment, then publish your product pages.",
       },
       {
+        q: "Can a brand without its own factory register?",
+        a: "Yes. Many brands make their products at partner factories. A brand owner can register the brand, get a Manufacturer ID and add its products in the same way. Use the brand or company name that appears on your products.",
+      },
+      {
         q: "What file formats are supported for documents?",
         a: "Currently PDF only, up to 20 MB per file. You can upload multiple documents per product - manuals, warranties, certificates, and more.",
       },

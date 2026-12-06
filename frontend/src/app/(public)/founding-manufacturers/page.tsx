@@ -9,7 +9,7 @@ import { CheckList } from "@/components/marketing/CheckList";
 export const metadata = {
   title: "Free registration until July 1, 2027 - Identification ID",
   description:
-    "Free manufacturer registration on Identification ID: Manufacturer ID + 3 products free until July 1, 2027. No card needed, no automatic charge. Manufacturers registered before July 1, 2027 stay in the registry permanently.",
+    "Free manufacturer or brand registration on Identification ID: Manufacturer ID + 3 products free until July 1, 2027. No card needed, no automatic charge. Manufacturers registered before July 1, 2027 stay in the registry permanently.",
 };
 
 const INCLUDED = [
@@ -22,7 +22,7 @@ const INCLUDED = [
 ];
 
 const RULES: [string, string][] = [
-  ["Who can join", "Any manufacturer that registers before July 1, 2027"],
+  ["Who can join", "Any manufacturer or brand owner that registers before July 1, 2027, including brands that produce at partner factories"],
   ["Free until", "July 1, 2027"],
   ["What's free", "Manufacturer ID, public company profile and 3 products with Identification IDs, pages and QR codes"],
   ["Payment at signup", "$0 - no card needed"],
@@ -45,7 +45,7 @@ export default function FoundingManufacturersPage() {
       <PageHeader
         crumbs={[{ label: "Pricing", href: "/pricing" }, { label: "Free registration" }]}
         eyebrow="Free registration offer"
-        title="Register your company"
+        title="Register your company or brand"
         muted="free until July 1, 2027."
         description="Join the manufacturers building a global encyclopedia of manufacturers and products - a Wikipedia-style directory where product information comes directly from the manufacturer."
         actions={

@@ -35,7 +35,7 @@ export function HomeHero({ preview, examples }: { preview: ProductData | null; e
               <span className="hidden sm:inline rounded-full bg-linear-to-r from-blue-600 to-violet-600 text-white text-xs font-semibold px-2.5 py-0.5">
                 Manufacturers
               </span>
-              <span className="pl-1.5 sm:pl-0 font-medium">Free registration until July 1, 2027</span>
+              <span className="pl-1.5 sm:pl-0 font-medium">Free for manufacturers and brands until July 1, 2027</span>
               <svg className="w-3.5 h-3.5 text-violet-500 group-hover:translate-x-0.5 transition-transform" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth={1.9} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d="M6 4l4 4-4 4" />
               </svg>
@@ -48,7 +48,7 @@ export function HomeHero({ preview, examples }: { preview: ProductData | null; e
           </h1>
 
           <p className="mt-5 text-base sm:text-xl text-slate-600 leading-relaxed max-w-2xl mx-auto text-pretty">
-            Identification ID is a global encyclopedia of manufacturers and products.
+            Identification ID is a global encyclopedia of manufacturers, brands and products.
           </p>
           <ul className="mt-5 max-w-2xl mx-auto grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-left">
             {[

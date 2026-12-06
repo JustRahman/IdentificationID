@@ -17,6 +17,10 @@ const FAQ = [
     a: "Yes. Looking up products and manufacturers is free. No registration, no app and no account needed.",
   },
   {
+    q: "Can a brand without its own factory register?",
+    a: "Yes. Brands that make their products at partner factories can register the brand, get a Manufacturer ID and add their products the same way.",
+  },
+  {
     q: "What does free registration include?",
     a: "A permanent Manufacturer ID, a public company page and 3 products with Identification IDs and QR codes, free until July 1, 2027. No card is needed and there is no automatic charge. Manufacturers registered before July 1, 2027 stay in the registry permanently.",
   },

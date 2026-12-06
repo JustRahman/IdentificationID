@@ -40,7 +40,7 @@ export function OfferPricing() {
             <span className="absolute top-0 right-0 rounded-bl-2xl bg-linear-to-r from-blue-600 via-violet-600 to-fuchsia-600 px-4 py-2 text-xs font-semibold text-white shadow-sm">
               Free until July 1, 2027
             </span>
-            <Badge tone="info">Free registration offer</Badge>
+            <Badge tone="info">Free for manufacturers and brands</Badge>
             <h3 className="mt-5 text-2xl sm:text-3xl font-semibold tracking-tight text-slate-900 leading-tight">
               Manufacturer ID + 3 products
               <span className="block text-slate-400">free until July 1, 2027</span>
