@@ -6,15 +6,15 @@
 const ITEMS = [
   {
     src: "/images/home/registration.jpg",
-    alt: "A smiling brand owner in his workshop holding a tablet that shows a company page on Identification ID",
+    alt: "Two factory workers packing goods at a production line",
     title: "Register your company or brand",
     text: "Get a permanent Manufacturer ID and a public company page that buyers, distributors and partners can find.",
     tint: "from-blue-50 to-white border-blue-100",
-    pos: "object-[50%_40%]",
+    pos: "object-[50%_45%]",
   },
   {
     src: "/images/home/product-passport.jpg",
-    alt: "A woman in a kitchen holding up her phone with the product page next to a new kettle and its box with a QR code",
+    alt: "A hand holding a phone that shows a product page on Identification ID",
     title: "Scan the product, open the official page",
     text: "Buyers scan the QR code on the product or its box and see the page published by the registered manufacturer.",
     tint: "from-emerald-50 to-white border-emerald-100",
@@ -22,7 +22,7 @@ const ITEMS = [
   },
   {
     src: "/images/home/one-id-all-languages.jpg",
-    alt: "A man on a sofa holding up his phone with the product page next to a new drill and a pile of paper manuals",
+    alt: "A hand holding a phone that shows a product description with a language selector",
     title: "One Product ID, every language",
     text: "Specifications, manuals and safety information on one official page, one QR scan away, in the buyer's language.",
     tint: "from-violet-50 to-white border-violet-100",
@@ -30,7 +30,7 @@ const ITEMS = [
   },
   {
     src: "/images/home/marketplace-ready.jpg",
-    alt: "Two co-founders packing orders next to a laptop showing a product page on Identification ID",
+    alt: "A small business owner checking a package with her phone next to a laptop and boxes",
     title: "Marketplace-ready product data",
     text: "One official page with your product data, ready to reuse when you list the product on marketplaces and in catalogs.",
     tint: "from-amber-50 to-white border-amber-100",
