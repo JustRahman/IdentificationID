@@ -42,7 +42,7 @@ export function HomeHero({ preview, examples }: { preview: ProductData | null; e
             </span>
           </Link>
 
-          <h1 className="mt-7 sm:-mx-24 text-[2.1rem] leading-[1.08] sm:text-[3.4rem] sm:leading-[1.05] font-semibold tracking-[-0.035em] text-slate-900 text-balance">
+          <h1 className="mt-7 sm:-mx-24 lg:-mx-40 text-[2.1rem] leading-[1.08] sm:text-[3rem] lg:text-[3.1rem] sm:leading-[1.08] font-semibold tracking-[-0.035em] text-slate-900 text-balance">
             <span className="lg:whitespace-nowrap sm:block">Every manufacturer. Every brand. Every product.</span>{" "}
             <span className={`${BRAND_GRADIENT_TEXT} sm:block pb-1`}>One permanent ID.</span>
           </h1>
