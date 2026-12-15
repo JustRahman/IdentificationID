@@ -20,6 +20,7 @@ const COLUMNS: { title: string; links: { href: string; label: string }[] }[] = [
     links: [
       { href: "/founding-manufacturers", label: "Free registration" },
       { href: "/register", label: "Register your company" },
+      { href: "/tutorial", label: "Video tutorial" },
       { href: "/pricing", label: "Pricing" },
       { href: "/login", label: "Log in" },
     ],

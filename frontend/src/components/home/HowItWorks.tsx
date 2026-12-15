@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { IdChip } from "@/components/ui/IdChip";
 import { ButtonLink, ArrowRight } from "@/components/ui/Button";
@@ -101,7 +102,10 @@ export function HowItWorks() {
           })}
         </ol>
         <p className="mt-6 text-sm text-slate-500">
-          Buyers and consumers look up IDs for free - no account and no app needed.
+          Buyers and consumers look up IDs for free - no account and no app needed.{" "}
+          <Link href="/tutorial" className="font-medium text-blue-600 hover:text-blue-700">
+            Watch the step-by-step video tutorial
+          </Link>
         </p>
       </div>
     </section>

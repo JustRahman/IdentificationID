@@ -53,7 +53,10 @@ export default function FoundingManufacturersPage() {
             <ButtonLink href="/register" size="lg">
               Register for free <ArrowRight />
             </ButtonLink>
-            <ButtonLink href="#terms" variant="secondary" size="lg">
+            <ButtonLink href="/tutorial" variant="secondary" size="lg">
+              Watch the video tutorial
+            </ButtonLink>
+            <ButtonLink href="#terms" variant="ghost" size="lg">
               Read the terms
             </ButtonLink>
           </>
