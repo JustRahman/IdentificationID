@@ -84,6 +84,18 @@ export function HomeHero({ preview, examples }: { preview: ProductData | null; e
               />
             </div>
           </div>
+
+          <Link
+            href="/tutorial"
+            className="group mt-8 inline-flex items-center gap-3 rounded-full bg-linear-to-r from-blue-600 to-violet-600 py-2 pl-2 pr-6 text-base sm:text-lg font-semibold text-white shadow-[0_14px_34px_-12px_rgba(79,70,229,0.75)] transition-all hover:from-blue-700 hover:to-violet-700 hover:-translate-y-0.5"
+          >
+            <span className="flex h-10 w-10 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-full bg-white text-blue-600">
+              <svg className="ml-0.5 h-5 w-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M7 4.5v15a1 1 0 001.5.86l12.5-7.5a1 1 0 000-1.72L8.5 3.64A1 1 0 007 4.5z" />
+              </svg>
+            </span>
+            Video guide to registration (5 min)
+          </Link>
         </div>
 
         <div className="mt-16 sm:mt-20 pb-6 sm:pb-10 mx-auto max-w-5xl">

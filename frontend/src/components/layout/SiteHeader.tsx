@@ -12,6 +12,7 @@ import { Logo } from "./Logo";
 const NAV = [
   { href: "/#how-it-works", label: "How it works" },
   { href: "/founding-manufacturers", label: "For manufacturers" },
+  { href: "/tutorial", label: "Video guide" },
   { href: "/pricing", label: "Pricing" },
   { href: "/faq", label: "FAQ" },
 ];
@@ -55,7 +56,7 @@ export function SiteHeader() {
     >
       {/* colorful brand hairline (all pages) */}
       <div aria-hidden="true" className="h-0.5 bg-linear-to-r from-blue-600 via-violet-600 to-teal-500" />
-      <div className="mx-auto max-w-6xl px-5 sm:px-6 h-16 flex items-center gap-8">
+      <div className="mx-auto max-w-6xl px-5 sm:px-6 h-16 flex items-center gap-6">
         <Logo />
 
         <nav aria-label="Main" className="hidden xl:flex items-center gap-1 text-sm">
@@ -65,7 +66,7 @@ export function SiteHeader() {
               href={item.href}
               aria-current={isActive(item.href) ? "page" : undefined}
               className={cn(
-                "px-3 py-2 rounded-md transition-colors whitespace-nowrap",
+                "px-2.5 py-2 rounded-md transition-colors whitespace-nowrap",
                 isActive(item.href) ? "text-slate-900 font-medium" : "text-slate-600 hover:text-slate-900",
               )}
             >
@@ -77,7 +78,7 @@ export function SiteHeader() {
         <div className="hidden xl:flex items-center gap-2 ml-auto">
           <LanguageSwitcher className="mr-1" />
           {!user && (
-            <Link href="/login" className="px-3 py-2 text-sm text-slate-600 hover:text-slate-900 transition-colors">
+            <Link href="/login" className="px-3 py-2 text-sm whitespace-nowrap text-slate-600 hover:text-slate-900 transition-colors">
               Log in
             </Link>
           )}

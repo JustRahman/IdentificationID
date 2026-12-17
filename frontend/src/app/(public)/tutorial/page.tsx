@@ -2,8 +2,10 @@ import { ButtonLink, ArrowRight } from "@/components/ui/Button";
 import { PageHeader } from "@/components/marketing/PageHeader";
 import { TutorialVideo } from "@/components/marketing/TutorialVideo";
 
-/** YouTube video ID of the tutorial (the part after "v=" in the YouTube link). Empty = placeholder. */
-const YOUTUBE_ID = "9fmw5i45OJE";
+/** Self-hosted video (captions burned in) and the same video on YouTube. */
+const VIDEO_SRC = "/video/tutorial.mp4";
+const VIDEO_POSTER = "/video/tutorial-poster.jpg";
+const YOUTUBE_URL = "https://youtu.be/9fmw5i45OJE";
 
 const TITLE = "How to register your company and create a Product ID";
 
@@ -28,7 +30,7 @@ const STEPS = [
 
 export const metadata = {
   title: "Video tutorial - Identification ID",
-  description: `${TITLE}. A 9-minute step-by-step video for manufacturers and brands.`,
+  description: `${TITLE}. A 5-minute step-by-step video for manufacturers and brands.`,
 };
 
 export default function TutorialPage() {
@@ -43,7 +45,7 @@ export default function TutorialPage() {
 
       <section className="py-12 sm:py-16">
         <div className="mx-auto max-w-6xl px-5 sm:px-6">
-          <TutorialVideo youtubeId={YOUTUBE_ID} title={TITLE} chapters={CHAPTERS} />
+          <TutorialVideo src={VIDEO_SRC} poster={VIDEO_POSTER} youtubeUrl={YOUTUBE_URL} title={TITLE} chapters={CHAPTERS} />
 
           <div className="mt-12 grid gap-10 lg:grid-cols-[minmax(0,1fr)_300px] lg:items-start">
             <div>
