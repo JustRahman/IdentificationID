@@ -2,11 +2,6 @@ import { ButtonLink, ArrowRight } from "@/components/ui/Button";
 import { PageHeader } from "@/components/marketing/PageHeader";
 import { TutorialVideo } from "@/components/marketing/TutorialVideo";
 
-/** Self-hosted video (captions burned in) and the same video on YouTube. */
-const VIDEO_SRC = "/video/tutorial.mp4";
-const VIDEO_POSTER = "/video/tutorial-poster.jpg";
-const YOUTUBE_URL = "https://youtu.be/9fmw5i45OJE";
-
 const TITLE = "How to register your company and create a Product ID";
 
 const CHAPTERS = [
@@ -45,7 +40,7 @@ export default function TutorialPage() {
 
       <section className="py-12 sm:py-16">
         <div className="mx-auto max-w-6xl px-5 sm:px-6">
-          <TutorialVideo src={VIDEO_SRC} poster={VIDEO_POSTER} youtubeUrl={YOUTUBE_URL} title={TITLE} chapters={CHAPTERS} />
+          <TutorialVideo title={TITLE} chapters={CHAPTERS} />
 
           <div className="mt-12 grid gap-10 lg:grid-cols-[minmax(0,1fr)_300px] lg:items-start">
             <div>

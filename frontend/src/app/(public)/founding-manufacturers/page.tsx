@@ -4,6 +4,7 @@ import { ButtonLink, ArrowRight } from "@/components/ui/Button";
 import { FactList } from "@/components/ui/FactList";
 import { DisclaimerBar } from "@/components/ui/DisclaimerBar";
 import { PageHeader } from "@/components/marketing/PageHeader";
+import { PlayIcon } from "@/components/video/PlayIcon";
 import { CheckList } from "@/components/marketing/CheckList";
 
 export const metadata = {
@@ -53,8 +54,9 @@ export default function FoundingManufacturersPage() {
             <ButtonLink href="/register" size="lg">
               Register for free <ArrowRight />
             </ButtonLink>
-            <ButtonLink href="/tutorial" variant="secondary" size="lg">
-              Watch the video tutorial
+            <ButtonLink href="/tutorial" size="lg" className="bg-linear-to-r from-blue-600 to-violet-600 hover:from-blue-700 hover:to-violet-700">
+              <PlayIcon className="h-5 w-5" />
+              Watch Registration Tutorial
             </ButtonLink>
             <ButtonLink href="#terms" variant="ghost" size="lg">
               Read the terms

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { COMPANY, copyrightLine } from "@/lib/constants";
+import { YOUTUBE_CHANNEL_URL } from "@/components/video/videos";
 import { Logo } from "./Logo";
 
 const COLUMNS: { title: string; links: { href: string; label: string }[] }[] = [
@@ -62,6 +63,17 @@ export function SiteFooter() {
               A global encyclopedia of manufacturers and products. Permanent Manufacturer IDs and Identification IDs,
               with information published by the manufacturer.
             </p>
+            <a
+              href={YOUTUBE_CHANNEL_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Identification ID on YouTube"
+              className="mt-4 inline-flex h-11 w-11 items-center justify-center rounded-lg border border-slate-200 bg-white text-red-600 transition-colors hover:border-slate-300 hover:bg-slate-50"
+            >
+              <svg className="h-6 w-6" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path fillRule="evenodd" d="M5 5h14a4 4 0 014 4v6a4 4 0 01-4 4H5a4 4 0 01-4-4V9a4 4 0 014-4zm5 3.5v7l6-3.5z" />
+              </svg>
+            </a>
           </div>
           {COLUMNS.map((col) => (
             <div key={col.title}>
