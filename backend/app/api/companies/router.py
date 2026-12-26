@@ -6,7 +6,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from app.api.companies.schemas import CompanyCreate, CompanyResponse, CompanyUpdate
-from app.core.deps import get_db, get_verified_manufacturer
+from app.core.deps import get_company_editor, get_db
 from app.core.exceptions import Conflict, NotFound, ValidationError
 from app.api.public.router import manufacturer_profile
 from app.models.company import Company, CompanyStatus
@@ -30,7 +30,10 @@ async def _run_verification(company: Company, user: User, db: AsyncSession) -> N
     """Score a company from its website + the owner's email.
 
     Best-effort: a network failure must never block saving the profile.
+    Skipped while we prepare the page: the checks are about the real owner.
     """
+    if company.is_unclaimed:
+        return
     try:
         result = await evaluate_company(
             company_name=company.display_name or company.legal_name or "",
@@ -49,7 +52,7 @@ async def _run_verification(company: Company, user: User, db: AsyncSession) -> N
 async def create_company(
     body: CompanyCreate,
     request: Request,
-    user: User = Depends(get_verified_manufacturer),
+    user: User = Depends(get_company_editor),
     db: AsyncSession = Depends(get_db),
 ):
     result = await db.execute(
@@ -85,7 +88,7 @@ async def create_company(
 
 @router.get("", response_model=CompanyResponse)
 async def get_company(
-    user: User = Depends(get_verified_manufacturer),
+    user: User = Depends(get_company_editor),
     db: AsyncSession = Depends(get_db),
 ):
     result = await db.execute(
@@ -108,7 +111,7 @@ async def get_company(
 async def update_company(
     body: CompanyUpdate,
     request: Request,
-    user: User = Depends(get_verified_manufacturer),
+    user: User = Depends(get_company_editor),
     db: AsyncSession = Depends(get_db),
 ):
     result = await db.execute(
@@ -139,7 +142,7 @@ async def update_company(
 
 @router.get("/preview")
 async def preview_public_profile(
-    user: User = Depends(get_verified_manufacturer),
+    user: User = Depends(get_company_editor),
     db: AsyncSession = Depends(get_db),
 ):
     """The public manufacturer profile exactly as it will look once active."""
@@ -165,7 +168,7 @@ async def preview_public_profile(
 
 @router.post("/verify", response_model=CompanyResponse)
 async def recheck_verification(
-    user: User = Depends(get_verified_manufacturer),
+    user: User = Depends(get_company_editor),
     db: AsyncSession = Depends(get_db),
 ):
     """Manually re-run the automated trust checks."""
@@ -182,7 +185,7 @@ async def recheck_verification(
 
 @router.post("/submit", response_model=CompanyResponse)
 async def submit_for_verification(
-    user: User = Depends(get_verified_manufacturer),
+    user: User = Depends(get_company_editor),
     db: AsyncSession = Depends(get_db),
 ):
     result = await db.execute(

@@ -77,6 +77,11 @@ MIGRATIONS = (
     # Manufacturer-initiated cancellation (ends at the end of the paid period).
     "ALTER TABLE companies ADD COLUMN IF NOT EXISTS registry_cancel_at_period_end BOOLEAN NOT NULL DEFAULT false",
     "ALTER TABLE subscriptions ADD COLUMN IF NOT EXISTS cancel_at_period_end BOOLEAN NOT NULL DEFAULT false",
+    # Prepared pages (hidden until claimed) and password reset.
+    "ALTER TABLE companies ADD COLUMN IF NOT EXISTS prepared_at TIMESTAMPTZ",
+    "ALTER TABLE companies ADD COLUMN IF NOT EXISTS claimed_at TIMESTAMPTZ",
+    "ALTER TABLE companies ADD COLUMN IF NOT EXISTS claim_email VARCHAR(255)",
+    "ALTER TABLE users ADD COLUMN IF NOT EXISTS password_changed_at TIMESTAMPTZ",
     # A Manufacturer ID is issued only after payment: release IDs that were
     # reserved at sign-up by companies that never paid.
     """UPDATE companies c SET manufacturer_id = NULL

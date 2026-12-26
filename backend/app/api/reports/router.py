@@ -15,6 +15,7 @@ from app.models.company import Company
 from app.models.content_report import REASONS_NEEDING_EMAIL, ContentReport, ReportReason
 from app.models.product import Product
 from app.services.audit import client_ip
+from app.services.demo import public_company_filter
 from app.services.email import send_email
 
 router = APIRouter(prefix="/public/reports", tags=["reports"])
@@ -75,9 +76,14 @@ async def create_report(
         raise ValidationError("Please give an email address so we can follow up on this complaint.")
     target_id = body.target_id.strip().upper()
     if body.target_type == "product":
-        exists = await db.execute(select(Product.id).where(Product.identification_id == target_id))
+        exists = await db.execute(
+            select(Product.id).join(Product.company)
+            .where(Product.identification_id == target_id, public_company_filter())
+        )
     else:
-        exists = await db.execute(select(Company.id).where(Company.manufacturer_id == target_id))
+        exists = await db.execute(
+            select(Company.id).where(Company.manufacturer_id == target_id, public_company_filter())
+        )
     if exists.first() is None:
         raise NotFound("Page not found")
 

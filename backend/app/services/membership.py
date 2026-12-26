@@ -77,5 +77,7 @@ async def get_membership(company: Company, db: AsyncSession) -> Membership:
 async def require_membership(company_id: uuid.UUID, db: AsyncSession) -> None:
     """Block product changes (not reads, not public pages) without membership."""
     company = await db.get(Company, company_id)
+    if company is not None and company.is_unclaimed:
+        return  # we are still building this page for the manufacturer
     if company is None or not (await get_membership(company, db)).active:
         raise AppException("MEMBERSHIP_INACTIVE", INACTIVE_MESSAGE, 402)

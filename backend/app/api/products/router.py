@@ -14,7 +14,7 @@ from app.api.products.schemas import (
     TranslationCreate,
     TranslationResponse,
 )
-from app.core.deps import get_db, get_verified_manufacturer
+from app.core.deps import get_company_editor, get_db
 from app.core.exceptions import Forbidden, NotFound, ValidationError
 from app.models.company import Company, CompanyStatus
 from app.models.product import Product, ProductStatus
@@ -47,7 +47,7 @@ async def _get_user_company(user: User, db: AsyncSession) -> Company:
 @router.get("", response_model=list[ProductResponse])
 async def list_products(
     status: str | None = Query(None),
-    user: User = Depends(get_verified_manufacturer),
+    user: User = Depends(get_company_editor),
     db: AsyncSession = Depends(get_db),
 ):
     company = await _get_user_company(user, db)
@@ -63,7 +63,7 @@ async def list_products(
 async def create_product(
     body: ProductCreate,
     request: Request,
-    user: User = Depends(get_verified_manufacturer),
+    user: User = Depends(get_company_editor),
     db: AsyncSession = Depends(get_db),
 ):
     company = await _get_user_company(user, db)
@@ -120,7 +120,7 @@ async def create_product(
 @router.get("/{product_id}", response_model=ProductResponse)
 async def get_product(
     product_id: str,
-    user: User = Depends(get_verified_manufacturer),
+    user: User = Depends(get_company_editor),
     db: AsyncSession = Depends(get_db),
 ):
     product = await _get_owned_product(product_id, user, db)
@@ -132,7 +132,7 @@ async def update_product(
     product_id: str,
     body: ProductUpdate,
     request: Request,
-    user: User = Depends(get_verified_manufacturer),
+    user: User = Depends(get_company_editor),
     db: AsyncSession = Depends(get_db),
 ):
     product = await _get_owned_product(product_id, user, db)
@@ -176,7 +176,7 @@ async def update_product(
 async def publish_product(
     product_id: str,
     request: Request,
-    user: User = Depends(get_verified_manufacturer),
+    user: User = Depends(get_company_editor),
     db: AsyncSession = Depends(get_db),
 ):
     product = await _get_owned_product(product_id, user, db)
@@ -225,7 +225,8 @@ async def publish_product(
     await audit.record(db, request, user.id, "product.publish", "product", product.id,
                        before, audit.snapshot(product, ("status",)))
     company_row = await db.get(Company, product.company_id)
-    indexnow.notify_product(product.identification_id, company_row.manufacturer_id if company_row else None)
+    if company_row and not company_row.is_unclaimed:
+        indexnow.notify_product(product.identification_id, company_row.manufacturer_id)
     await dispatch_event(db, product.company_id, "product.published", {
         "identification_id": product.identification_id,
         "name": product.name,
@@ -239,7 +240,7 @@ async def upsert_translation(
     product_id: str,
     body: TranslationCreate,
     request: Request,
-    user: User = Depends(get_verified_manufacturer),
+    user: User = Depends(get_company_editor),
     db: AsyncSession = Depends(get_db),
 ):
     product = await _get_owned_product(product_id, user, db)
@@ -286,7 +287,7 @@ async def upsert_translation(
 @router.get("/{product_id}/translations", response_model=list[TranslationResponse])
 async def list_translations(
     product_id: str,
-    user: User = Depends(get_verified_manufacturer),
+    user: User = Depends(get_company_editor),
     db: AsyncSession = Depends(get_db),
 ):
     product = await _get_owned_product(product_id, user, db)

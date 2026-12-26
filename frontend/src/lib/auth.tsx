@@ -9,9 +9,10 @@ import {
   type ReactNode,
 } from "react";
 import { useRouter } from "next/navigation";
+import { stopActing } from "@/lib/acting";
 import type { User } from "@/types";
 
-interface AuthTokens {
+export interface AuthTokens {
   access_token: string;
   refresh_token: string;
 }
@@ -23,6 +24,8 @@ interface AuthContextType {
   login: (email: string, password: string) => Promise<{ mfaToken?: string }>;
   loginMfa: (mfaToken: string, code: string) => Promise<void>;
   register: (email: string, password: string) => Promise<void>;
+  /** Sign this browser in with tokens the server just issued (claim, password change). */
+  applyTokens: (tokens: AuthTokens) => Promise<User | null>;
   logout: () => void;
   token: string | null;
 }
@@ -114,11 +117,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return {};
   };
 
-  const finishLogin = async (tokens: AuthTokens) => {
+  const applyTokens = async (tokens: AuthTokens) => {
+    stopActing();
     localStorage.setItem("access_token", tokens.access_token);
     localStorage.setItem("refresh_token", tokens.refresh_token);
     setToken(tokens.access_token);
-    const loggedInUser = await fetchUser(tokens.access_token);
+    return fetchUser(tokens.access_token);
+  };
+
+  const finishLogin = async (tokens: AuthTokens) => {
+    const loggedInUser = await applyTokens(tokens);
     router.push(loggedInUser?.role === "admin" ? "/admin/companies" : "/dashboard");
   };
 
@@ -145,15 +153,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const err = await res.json();
       throw new Error(err.error?.message || "Registration failed");
     }
-    const tokens: AuthTokens = await res.json();
-    localStorage.setItem("access_token", tokens.access_token);
-    localStorage.setItem("refresh_token", tokens.refresh_token);
-    setToken(tokens.access_token);
-    await fetchUser(tokens.access_token);
+    await applyTokens(await res.json());
     router.push("/dashboard");
   };
 
   const logout = () => {
+    stopActing();
     localStorage.removeItem("access_token");
     localStorage.removeItem("refresh_token");
     setUser(null);
@@ -162,7 +167,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, loginMfa, register, logout, token }}>
+    <AuthContext.Provider value={{ user, loading, login, loginMfa, register, applyTokens, logout, token }}>
       {children}
     </AuthContext.Provider>
   );

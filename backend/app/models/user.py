@@ -34,4 +34,9 @@ class User(Base, UUIDMixin, TimestampMixin):
         DateTime(timezone=True), nullable=True
     )
 
+    # Sessions issued before this moment stop working (password change or reset).
+    password_changed_at: Mapped[Optional[datetime]] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+
     company: Mapped[Optional[Company]] = relationship(back_populates="owner", uselist=False)

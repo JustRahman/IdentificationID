@@ -71,6 +71,26 @@ async def send_verification_email(to: str, token: str) -> bool:
     return await send_email(to, "Verify your Identification ID account", html)
 
 
+async def send_password_reset_email(to: str, token: str) -> bool:
+    html = f"""
+    <div style="font-family: Arial, sans-serif; max-width: 520px; margin: 0 auto; padding: 32px;">
+      <h2 style="font-size: 20px; font-weight: 600; margin-bottom: 8px;">Reset your password</h2>
+      <p style="color: #64748b; margin-bottom: 24px;">
+        Click the button below to choose a new password for your Identification ID account.
+      </p>
+      <a href="{settings.frontend_url}/reset-password/{token}"
+         style="display: inline-block; background: #2563eb; color: white; padding: 12px 24px;
+                border-radius: 8px; text-decoration: none; font-size: 14px; font-weight: 500;">
+        Choose a new password
+      </a>
+      <p style="color: #94a3b8; font-size: 12px; margin-top: 24px;">
+        This link works once and expires in 1 hour. If you did not ask for it, ignore this email.
+      </p>
+    </div>
+    """
+    return await send_email(to, "Reset your Identification ID password", html)
+
+
 async def send_welcome_email(to: str) -> bool:
     html = f"""
     <div style="font-family: Arial, sans-serif; max-width: 520px; margin: 0 auto; padding: 32px;">

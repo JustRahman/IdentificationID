@@ -5,7 +5,7 @@ from datetime import date, timedelta
 import stripe
 from fastapi import APIRouter, Depends, Request
 from pydantic import BaseModel
-from sqlalchemy import func, select
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import settings
@@ -18,7 +18,7 @@ from app.models.subscription import Subscription, SubscriptionStatus
 from app.models.user import User
 from app.services.membership import PLANS_WITH_MEMBERSHIP, get_membership, membership_for
 from app.services.agreement import link_checkout, require_agreement
-from app.services import audit
+from app.services import audit, founding
 from app.services.manufacturer_ids import ensure_manufacturer_id
 from app.services.stripe_events import handle_event
 
@@ -313,19 +313,12 @@ async def create_registry_checkout(
 
 # --- Founding Manufacturers Program (free, no card, no automatic charge) ---
 
-async def _founding_taken(db: AsyncSession) -> int:
-    result = await db.execute(
-        select(func.count()).select_from(Company).where(Company.founding_member_since.is_not(None))
-    )
-    return int(result.scalar() or 0)
-
-
 @router.get("/founding")
 async def founding_status(db: AsyncSession = Depends(get_db)):
     """Public: free registration offer (Manufacturer ID + 3 products free until a fixed date)."""
-    free_until = date.fromisoformat(settings.founding_free_until)
+    free_until = founding.free_until()
     limit = settings.founding_limit
-    taken = await _founding_taken(db)
+    taken = await founding.taken(db)
     left = max(limit - taken, 0) if limit else None
     return {"success": True, "data": {
         "open": date.today() < free_until and (left is None or left > 0),
@@ -353,21 +346,9 @@ async def join_founding(
         raise ValidationError("Your company has already used the Founding Manufacturers Program.")
     if (await get_membership(company, db)).active:
         raise ValidationError("Your Registry Membership is already active.")
-    free_until = date.fromisoformat(settings.founding_free_until)
-    if date.today() >= free_until:
-        raise ValidationError("The free registration offer has ended.")
-    if settings.founding_limit and await _founding_taken(db) >= settings.founding_limit:
-        raise ValidationError("The free registration offer is full.")
-
-    today = date.today()
-    company.founding_member_since = today
-    company.registry_active = True
-    company.registry_paid_until = free_until
-    company.registry_cancel_at_period_end = True  # nothing renews automatically
-    await ensure_manufacturer_id(company, db)
-    await audit.record(db, request, user.id, "billing.registry.founding", "company", company.id,
-                       new={"free_until": str(company.registry_paid_until)})
-    await db.flush()
+    if reason := await founding.closed_reason(db):
+        raise ValidationError(reason)
+    await founding.activate(company, user, request, db)
     return {"success": True, "data": {
         "active": True,
         "manufacturer_id": company.manufacturer_id,

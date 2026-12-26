@@ -1,6 +1,7 @@
 "use client";
 
 import { useAuth } from "@/lib/auth";
+import { getActing, stopActing } from "@/lib/acting";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
@@ -10,7 +11,7 @@ import { AgreementBanner } from "@/components/AgreementBanner";
 import { Logo } from "@/components/layout/Logo";
 import { AppSidebarShell, SidebarAccount, type SidebarItem } from "@/components/app/AppSidebar";
 import { Notice } from "@/components/app/Notice";
-import { ButtonLink, ArrowRight } from "@/components/ui";
+import { Button, ButtonLink, ArrowRight } from "@/components/ui";
 
 const navItems: SidebarItem[] = [
   { href: "/dashboard", label: "Dashboard", icon: "home" },
@@ -18,7 +19,11 @@ const navItems: SidebarItem[] = [
   { href: "/products", label: "Products", icon: "box" },
   { href: "/billing", label: "Billing", icon: "card" },
   { href: "/api-keys", label: "API Access", icon: "key" },
+  { href: "/settings", label: "Settings", icon: "lock" },
 ];
+
+// While an admin edits a prepared company: only its content, nothing that belongs to the owner.
+const PREPARED_NAV = ["/dashboard", "/company", "/products"];
 
 export default function AppLayout({
   children,
@@ -89,13 +94,38 @@ function AppShell({ children }: { children: React.ReactNode }) {
     );
   }
 
+  const acting = user.role === "admin" ? getActing() : null;
+
   return (
     <AppSidebarShell
-      items={navItems}
+      items={acting ? navItems.filter((i) => PREPARED_NAV.includes(i.href)) : navItems}
       sectionLabel="Manufacturer"
       extraItems={user.role === "admin" ? [{ href: "/admin/companies", label: "Admin Panel", icon: "shield" }] : undefined}
       footer={<SidebarAccount email={user.email} onLogout={logout} />}
     >
+      {acting && (
+        <Notice
+          tone="warning"
+          title={<>Editing as {acting.name}</>}
+          className="mb-6"
+          action={
+            <div className="flex gap-2">
+              <ButtonLink href={`/admin/prepared/${acting.id}`} size="sm" variant="secondary">Preview</ButtonLink>
+              <Button
+                size="sm"
+                onClick={() => {
+                  stopActing();
+                  router.push("/admin/prepared");
+                }}
+              >
+                Done
+              </Button>
+            </div>
+          }
+        >
+          This prepared company is hidden from the public until its owner claims it. Your changes are recorded in the audit trail.
+        </Notice>
+      )}
       {lapsed && (
         <Notice
           tone="warning"

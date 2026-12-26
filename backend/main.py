@@ -22,6 +22,7 @@ from app.api.translate.router import router as translate_router
 from app.api.apikeys.router import router as apikeys_router
 from app.api.partner.router import router as partner_router
 from app.api.webhooks.router import router as webhooks_router
+from app.api.prepared.router import admin_router as prepared_router, claim_router
 
 
 @asynccontextmanager
@@ -84,6 +85,8 @@ app.include_router(webhooks_router, prefix=API_V1)
 app.include_router(agreement_router, prefix=API_V1)
 app.include_router(reports_router, prefix=API_V1)
 app.include_router(outreach_router, prefix=API_V1)
+app.include_router(prepared_router, prefix=API_V1)
+app.include_router(claim_router, prefix=API_V1)
 # Partner (public developer) API - clean short base: /v1/...
 app.include_router(partner_router)
 

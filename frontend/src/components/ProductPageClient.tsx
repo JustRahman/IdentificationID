@@ -111,9 +111,12 @@ function seedFrom(data: ProductData): { seeded: Record<string, DescFields>; stor
 export default function ProductPageClient({
   id,
   initialData,
+  unclaimed = false,
 }: {
   id: string;
   initialData: ProductData | null;
+  /** Preview of a page we prepared: it goes live when the company creates its login. */
+  unclaimed?: boolean;
 }) {
   const initialSeed = initialData ? seedFrom(initialData) : null;
   const [product, setProduct] = useState<ProductData | null>(initialData);
@@ -264,8 +267,8 @@ export default function ProductPageClient({
     { label: "Category", value: category },
     { label: "Country of origin", value: countryName(product.country_of_origin) },
     { label: "Manufacturer", value: company.display_name },
-    { label: "Manufacturer ID", value: midLink, mono: true },
-    { label: "Published", value: product.published_at ? fullDate(product.published_at) : preview ? "Not published (sample)" : null },
+    { label: "Manufacturer ID", value: unclaimed ? "Issued when you create your login" : midLink, mono: !unclaimed },
+    { label: "Published", value: unclaimed ? "When you create your login" : product.published_at ? fullDate(product.published_at) : preview ? "Not published (sample)" : null },
   ];
 
   const tabs = [
@@ -292,14 +295,16 @@ export default function ProductPageClient({
         </div>
       )}
 
-      <Breadcrumb
-        items={[
-          { label: "Home", href: "/" },
-          { label: "Lookup", href: "/lookup" },
-          ...(mid && !preview ? [{ label: company.display_name, href: `/manufacturer/${mid}` }] : []),
-          { label: product.name },
-        ]}
-      />
+      {!unclaimed && (
+        <Breadcrumb
+          items={[
+            { label: "Home", href: "/" },
+            { label: "Lookup", href: "/lookup" },
+            ...(mid && !preview ? [{ label: company.display_name, href: `/manufacturer/${mid}` }] : []),
+            { label: product.name },
+          ]}
+        />
+      )}
 
       {/* ── Hero: gallery + identity ── */}
       <div className="mt-6 sm:mt-8 grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-8 lg:gap-12 items-start">
@@ -374,6 +379,8 @@ export default function ProductPageClient({
               <p className="mt-1.5 text-xs text-slate-500 leading-relaxed">
                 {preview
                   ? "Sample ID for this preview. A real Identification ID is issued when the manufacturer joins."
+                  : unclaimed
+                  ? "This QR code will open the product page once it is public."
                   : "Scan to open this product page. Data provided by the manufacturer."}
               </p>
             </div>
@@ -523,7 +530,7 @@ export default function ProductPageClient({
               layout="grid"
               items={[
                 { label: "Company", value: company.display_name },
-                { label: "Manufacturer ID", value: midLink, mono: true },
+                { label: "Manufacturer ID", value: unclaimed ? "Issued when you create your login" : midLink, mono: !unclaimed },
                 { label: "Country", value: countryName(company.country_code) },
                 {
                   label: "Website",
@@ -543,7 +550,7 @@ export default function ProductPageClient({
                     <a href={`mailto:${company.support_email}`} className="text-accent hover:underline break-all">{company.support_email}</a>
                   ) : null,
                 },
-                { label: "Registry status", value: inactive ? "Inactive" : preview ? "Sample - not registered" : "Active" },
+                { label: "Registry status", value: inactive ? "Inactive" : unclaimed ? "Not public yet" : preview ? "Sample - not registered" : "Active" },
                 ...(inactive && company.last_active ? [{ label: "Last active", value: monthYear(company.last_active) }] : []),
               ]}
             />
@@ -551,7 +558,7 @@ export default function ProductPageClient({
         </section>
       </div>
 
-      {preview ? (
+      {preview || unclaimed ? (
         <DisclaimerBar className="mt-12" />
       ) : (
         <PublicPageNotice targetType="product" targetId={product.identification_id} underReview={!!product.under_review} />

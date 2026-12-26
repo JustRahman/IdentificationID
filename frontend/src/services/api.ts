@@ -1,3 +1,5 @@
+import { getActing } from "@/lib/acting";
+
 const API_BASE =
   process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api/v1";
 
@@ -10,10 +12,14 @@ interface ApiError {
   };
 }
 
-function getAuthHeaders(): Record<string, string> {
+export function getAuthHeaders(): Record<string, string> {
   if (typeof window === "undefined") return {};
   const token = localStorage.getItem("access_token");
-  return token ? { Authorization: `Bearer ${token}` } : {};
+  const acting = getActing();
+  return {
+    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    ...(acting ? { "X-Prepared-Company": acting.id } : {}),
+  };
 }
 
 async function request<T>(

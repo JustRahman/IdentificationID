@@ -16,7 +16,7 @@ from app.models.product_translation import ProductTranslation
 from app.models.subscription import Subscription
 from app.services import storage
 from app.services.registry_review import is_under_review
-from app.services.demo import is_hidden_demo, public_company_filter
+from app.services.demo import is_hidden_company, public_company_filter
 from app.services.membership import Membership, get_membership, membership_for
 from app.services.verification import LEVEL_LABELS, level_for, verified_attributes
 
@@ -40,6 +40,90 @@ def _safe_signed_url(file_key: str) -> str | None:
         return None
 
 
+def product_page(
+    product: Product, membership: Membership, lang: str = "en", under_review: bool = False
+) -> dict:
+    """Everything the public product page shows. Also used for the claim-link preview."""
+    # Pick requested language, fall back to English
+    translation = None
+    en_translation = None
+    for t in product.translations:
+        if t.lang == lang:
+            translation = t
+        if t.lang == "en":
+            en_translation = t
+    translation = translation or en_translation
+
+    return {
+        "identification_id": product.identification_id,
+        "under_review": under_review,
+        "name": product.name,
+        "category": product.category,
+        "brand": product.brand,
+        "model": product.model,
+        "country_of_origin": product.country_of_origin,
+        "published_at": product.published_at.isoformat() if product.published_at else None,
+        "company": {
+            "manufacturer_id": product.company.manufacturer_id,
+            "registry_status": "active" if membership.active else "inactive",
+            "last_active": _iso(membership.last_active),
+            "verification_level": level_for(
+                product.company.trust_score, product.company.trust_checks
+            ),
+            "verification_label": LEVEL_LABELS[
+                level_for(product.company.trust_score, product.company.trust_checks)
+            ],
+            "display_name": product.company.display_name,
+            "country_code": product.company.country_code,
+            "website": product.company.website,
+            "support_email": product.company.support_email,
+            "logo_url": product.company.logo_url,
+            "description": product.company.description,
+        },
+        "translation": {
+            "lang": translation.lang,
+            "short_description": translation.short_description,
+            "full_description": translation.full_description,
+            "usage_instructions": translation.usage_instructions,
+        } if translation else None,
+        "translations": [
+            {
+                "lang": t.lang,
+                "short_description": t.short_description,
+                "full_description": t.full_description,
+                "usage_instructions": t.usage_instructions,
+            }
+            for t in product.translations
+        ],
+        "images": [
+            {
+                "url": img.url,
+                "alt_text": img.alt_text,
+                "display_order": img.display_order,
+            }
+            for img in product.images
+        ],
+        "documents": [
+            {
+                "id": str(doc.id),
+                "doc_type": doc.doc_type.value,
+                "title": doc.title,
+                "versions": [
+                    {
+                        "version": v.version,
+                        "file_name": v.file_name,
+                        "size_bytes": v.size_bytes,
+                        "created_at": v.created_at.isoformat(),
+                        "file_url": _safe_signed_url(v.file_key),
+                    }
+                    for v in sorted(doc.versions, key=lambda v: v.version, reverse=True)
+                ],
+            }
+            for doc in product.documents
+        ],
+    }
+
+
 @router.get("/products/{identification_id}")
 async def lookup_product(
     identification_id: str,
@@ -60,7 +144,7 @@ async def lookup_product(
         )
     )
     product = result.scalar_one_or_none()
-    if not product or is_hidden_demo(product.company):
+    if not product or is_hidden_company(product.company):
         raise NotFound("Product not found")
 
     # Count this view (a scan / public page open).
@@ -71,90 +155,10 @@ async def lookup_product(
     # the manufacturer's registry status.
     membership = await get_membership(product.company, db)
 
-    # Pick requested language, fall back to English
-    translation = None
-    en_translation = None
-    for t in product.translations:
-        if t.lang == lang:
-            translation = t
-        if t.lang == "en":
-            en_translation = t
-    translation = translation or en_translation
     under_review = await is_under_review("product", product.identification_id, db) or await is_under_review(
         "manufacturer", product.company.manufacturer_id, db
     )
-
-    return {
-        "success": True,
-        "data": {
-            "identification_id": product.identification_id,
-            "under_review": under_review,
-            "name": product.name,
-            "category": product.category,
-            "brand": product.brand,
-            "model": product.model,
-            "country_of_origin": product.country_of_origin,
-            "published_at": product.published_at.isoformat() if product.published_at else None,
-            "company": {
-                "manufacturer_id": product.company.manufacturer_id,
-                "registry_status": "active" if membership.active else "inactive",
-                "last_active": _iso(membership.last_active),
-                "verification_level": level_for(
-                    product.company.trust_score, product.company.trust_checks
-                ),
-                "verification_label": LEVEL_LABELS[
-                    level_for(product.company.trust_score, product.company.trust_checks)
-                ],
-                "display_name": product.company.display_name,
-                "country_code": product.company.country_code,
-                "website": product.company.website,
-                "support_email": product.company.support_email,
-                "logo_url": product.company.logo_url,
-                "description": product.company.description,
-            },
-            "translation": {
-                "lang": translation.lang,
-                "short_description": translation.short_description,
-                "full_description": translation.full_description,
-                "usage_instructions": translation.usage_instructions,
-            } if translation else None,
-            "translations": [
-                {
-                    "lang": t.lang,
-                    "short_description": t.short_description,
-                    "full_description": t.full_description,
-                    "usage_instructions": t.usage_instructions,
-                }
-                for t in product.translations
-            ],
-            "images": [
-                {
-                    "url": img.url,
-                    "alt_text": img.alt_text,
-                    "display_order": img.display_order,
-                }
-                for img in product.images
-            ],
-            "documents": [
-                {
-                    "id": str(doc.id),
-                    "doc_type": doc.doc_type.value,
-                    "title": doc.title,
-                    "versions": [
-                        {
-                            "version": v.version,
-                            "file_name": v.file_name,
-                            "size_bytes": v.size_bytes,
-                            "created_at": v.created_at.isoformat(),
-                            "file_url": _safe_signed_url(v.file_key),
-                        }
-                        for v in sorted(doc.versions, key=lambda v: v.version, reverse=True)
-                    ],
-                }
-                for doc in product.documents
-            ],
-        },
-    }
+    return {"success": True, "data": product_page(product, membership, lang, under_review)}
 
 
 @router.get("/search")
@@ -282,7 +286,7 @@ async def lookup_manufacturer(
         select(Company).where(Company.manufacturer_id == manufacturer_id.upper())
     )
     company = result.scalar_one_or_none()
-    if is_hidden_demo(company):
+    if is_hidden_company(company):
         company = None
     membership = await get_membership(company, db) if company else None
     # A Manufacturer ID goes public on the first paid activation.

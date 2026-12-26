@@ -5,6 +5,7 @@ import Link from "next/link";
 import { api } from "@/services/api";
 import { CompanyProfileForm } from "@/components/CompanyProfileForm";
 import { monthYear } from "@/components/ManufacturerProfileView";
+import { getActing } from "@/lib/acting";
 import { useMembership } from "@/lib/membership";
 import { VERIFICATION_DISCLAIMER } from "@/lib/constants";
 import type { Company } from "@/types";
@@ -63,7 +64,7 @@ export default function CompanyPage() {
         meta={
           company ? (
             <>
-              <StatusPill status={company.status} />
+              {!getActing() && <StatusPill status={company.status} />}
               {company.admin_note && (
                 <span className="text-xs text-slate-500">Note: {company.admin_note}</span>
               )}
@@ -155,8 +156,8 @@ export default function CompanyPage() {
         </div>
       )}
 
-      {/* Automated verification */}
-      {company && (
+      {/* Automated verification (runs for the real owner, not while we prepare the page) */}
+      {company && !getActing() && (
         <div className="bg-white border border-slate-200 rounded-2xl p-5">
           <div className="flex items-start justify-between gap-3 mb-1 flex-wrap">
             <p className="text-sm font-semibold text-slate-900">Verification</p>

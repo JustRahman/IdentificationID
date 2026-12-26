@@ -31,9 +31,14 @@ export { monthYear };
 export function ManufacturerProfileView({
   data,
   preview = false,
+  unclaimed = false,
+  onOpenProduct,
 }: {
   data: ManufacturerProfile;
   preview?: boolean;
+  /** Preview of a page we prepared: it goes live when the company creates its login. */
+  unclaimed?: boolean;
+  onOpenProduct?: (id: string) => void;
 }) {
   const [tab, setTab] = useState("overview");
 
@@ -44,7 +49,7 @@ export function ManufacturerProfileView({
   const verified = data.verification_level !== "registered";
 
   const statusBadge = preview ? (
-    <Badge tone="pending" dot>Pending activation</Badge>
+    <Badge tone="pending" dot>{unclaimed ? "Not public yet" : "Pending activation"}</Badge>
   ) : inactive ? (
     <Badge tone="neutral" dot>Inactive</Badge>
   ) : (
@@ -74,7 +79,7 @@ export function ManufacturerProfileView({
     ) : (
       <div className="grid grid-cols-1 @md:grid-cols-2 @4xl:grid-cols-3 gap-4">
         {data.products.map((p) => (
-          <ProductCard key={p.identification_id} p={{ ...p, brand: p.brand === data.display_name ? null : p.brand }} showMaker={false} />
+          <ProductCard key={p.identification_id} p={{ ...p, brand: p.brand === data.display_name ? null : p.brand }} showMaker={false} onOpen={onOpenProduct} />
         ))}
       </div>
     );
@@ -82,14 +87,14 @@ export function ManufacturerProfileView({
   const facts = [
     {
       label: "Manufacturer ID",
-      value: data.manufacturer_id ? <span data-no-i18n>{data.manufacturer_id}</span> : preview ? "Issued after payment" : null,
+      value: data.manufacturer_id ? <span data-no-i18n>{data.manufacturer_id}</span> : preview ? (unclaimed ? "Issued when you create your login" : "Issued after payment") : null,
       mono: !!data.manufacturer_id,
     },
-    { label: "Registry status", value: preview ? "Pending activation" : inactive ? "Inactive" : "Active" },
+    { label: "Registry status", value: preview ? (unclaimed ? "Not public yet" : "Pending activation") : inactive ? "Inactive" : "Active" },
     ...(inactive && data.last_active ? [{ label: "Last active", value: monthYear(data.last_active) }] : []),
     {
       label: "In registry since",
-      value: preview ? "On activation" : data.registered_at ? fullDate(data.registered_at) : null,
+      value: preview ? (unclaimed ? "When you create your login" : "On activation") : data.registered_at ? fullDate(data.registered_at) : null,
     },
     { label: "Legal name", value: data.legal_name },
     { label: "Country", value: country },
@@ -149,7 +154,7 @@ export function ManufacturerProfileView({
             ) : (
               <p className="text-sm text-slate-500">
                 <span className="font-mono tabular-nums font-semibold text-slate-700" data-no-i18n>MID-XXXX-XXXX</span>{" "}
-                - your permanent Manufacturer ID is issued right after payment
+                - your permanent Manufacturer ID is issued {unclaimed ? "when you create your login" : "right after payment"}
               </p>
             )}
             {websiteHref && (
@@ -258,12 +263,14 @@ export function ManufacturerProfileView({
         Identification ID global product registry. It is not a government, tax, or
         internationally recognized business identifier.
       </p>
-      <PublicPageNotice
-        targetType="manufacturer"
-        targetId={data.manufacturer_id || ""}
-        showReport={!preview && !!data.manufacturer_id}
-        underReview={!!data.under_review}
-      />
+      {!unclaimed && (
+        <PublicPageNotice
+          targetType="manufacturer"
+          targetId={data.manufacturer_id || ""}
+          showReport={!preview && !!data.manufacturer_id}
+          underReview={!!data.under_review}
+        />
+      )}
     </div>
   );
 }

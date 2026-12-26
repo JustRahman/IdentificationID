@@ -16,6 +16,7 @@ from app.models.agreement_acceptance import AgreementAcceptance
 from app.models.content_report import ContentReport, ReportReason, ReportStatus
 from app.models.email_suppression import EmailSuppression
 from app.models.stored_file import StoredFile
+from app.models.one_time_token import OneTimeToken
 
 __all__ = [
     "Base",
@@ -42,6 +43,7 @@ __all__ = [
     "ContentReport",
     "EmailSuppression",
     "StoredFile",
+    "OneTimeToken",
     "ReportReason",
     "ReportStatus",
 ]

@@ -4,7 +4,7 @@ from fastapi import APIRouter, Depends, File, Form, Request, UploadFile
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.deps import get_db, get_verified_manufacturer
+from app.core.deps import get_company_editor, get_db
 from app.core.exceptions import NotFound, ValidationError
 from app.models.company import Company
 from app.models.product import Product
@@ -40,7 +40,7 @@ async def upload_image(
     request: Request,
     file: UploadFile = File(...),
     alt_text: str = Form(None),
-    user: User = Depends(get_verified_manufacturer),
+    user: User = Depends(get_company_editor),
     db: AsyncSession = Depends(get_db),
 ):
     product = await _get_owned_product(product_id, user, db)
@@ -94,7 +94,7 @@ async def upload_image(
 @router.get("/products/{product_id}/images")
 async def list_images(
     product_id: str,
-    user: User = Depends(get_verified_manufacturer),
+    user: User = Depends(get_company_editor),
     db: AsyncSession = Depends(get_db),
 ):
     product = await _get_owned_product(product_id, user, db)
@@ -114,7 +114,7 @@ async def list_images(
 async def delete_image(
     image_id: str,
     request: Request,
-    user: User = Depends(get_verified_manufacturer),
+    user: User = Depends(get_company_editor),
     db: AsyncSession = Depends(get_db),
 ):
     result = await db.execute(select(ProductImage).where(ProductImage.id == image_id))

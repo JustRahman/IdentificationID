@@ -71,6 +71,16 @@ class Company(Base, UUIDMixin, TimestampMixin):
         DateTime(timezone=True), nullable=True
     )
 
+    # Prepared pages: we built this company for the manufacturer. It stays hidden
+    # from the public until the manufacturer claims it with a private link.
+    prepared_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+    claimed_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+    claim_email: Mapped[Optional[str]] = mapped_column(String(255), nullable=True)
+
+    @property
+    def is_unclaimed(self) -> bool:
+        return self.prepared_at is not None and self.claimed_at is None
+
     owner: Mapped[User] = relationship(back_populates="company")
     products: Mapped[list[Product]] = relationship(back_populates="company")
     subscription: Mapped[Optional[Subscription]] = relationship(

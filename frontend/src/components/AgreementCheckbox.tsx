@@ -16,6 +16,19 @@ const PRICE_TEXT: Record<BillingPeriod, string> = {
   annual: "USD $49 per year",
 };
 
+/** What the server stores with an acceptance: the exact documents and text shown. */
+export function agreementPayload(authorizedPersonName: string, billingPeriod: BillingPeriod | null = null) {
+  return {
+    version: AGREEMENT_VERSION,
+    document_hash: AGREEMENT_HASH,
+    privacy_version: PRIVACY_VERSION,
+    privacy_document_hash: PRIVACY_HASH,
+    checkbox_text_version: CHECKBOX_TEXT_VERSION,
+    authorized_person_name: authorizedPersonName.trim(),
+    billing_period: billingPeriod,
+  };
+}
+
 /**
  * Saves a full acceptance record: exact document version + SHA-256, privacy
  * version, the person accepting, price and billing period shown, checkbox
@@ -25,15 +38,7 @@ export async function acceptAgreement(opts: {
   authorizedPersonName: string;
   billingPeriod?: BillingPeriod | null;
 }): Promise<void> {
-  await api.post("/manufacturer/agreement/accept", {
-    version: AGREEMENT_VERSION,
-    document_hash: AGREEMENT_HASH,
-    privacy_version: PRIVACY_VERSION,
-    privacy_document_hash: PRIVACY_HASH,
-    checkbox_text_version: CHECKBOX_TEXT_VERSION,
-    authorized_person_name: opts.authorizedPersonName.trim(),
-    billing_period: opts.billingPeriod ?? null,
-  });
+  await api.post("/manufacturer/agreement/accept", agreementPayload(opts.authorizedPersonName, opts.billingPeriod));
 }
 
 /**

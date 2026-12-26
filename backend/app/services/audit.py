@@ -52,8 +52,10 @@ async def record(
     old: Optional[dict] = None,
     new: Optional[dict] = None,
 ) -> None:
+    # An admin editing a prepared company is the one who acted, not its placeholder owner.
+    acting_admin_id = getattr(request.state, "acting_admin_id", None) if request is not None else None
     db.add(AuditLog(
-        actor_user_id=actor_id,
+        actor_user_id=acting_admin_id or actor_id,
         action=action,
         entity_type=entity_type,
         entity_id=str(entity_id),

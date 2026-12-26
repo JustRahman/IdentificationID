@@ -14,11 +14,27 @@ export interface ProductCardData {
 }
 
 /** Product result / grid card: photo (or "No photo yet"), name, brand, IID. */
-export function ProductCard({ p, showMaker = true }: { p: ProductCardData; showMaker?: boolean }) {
+export function ProductCard({
+  p,
+  showMaker = true,
+  onOpen,
+}: {
+  p: ProductCardData;
+  showMaker?: boolean;
+  /** Preview of an unclaimed page: open the product here, its public link doesn't work yet. */
+  onOpen?: (id: string) => void;
+}) {
   const meta = [p.brand, showMaker && p.manufacturer !== p.brand ? p.manufacturer : null].filter(Boolean).join(" - ");
   return (
     <Link
       href={`/p/${encodeURIComponent(p.identification_id)}`}
+      onClick={
+        onOpen &&
+        ((e) => {
+          e.preventDefault();
+          onOpen(p.identification_id);
+        })
+      }
       className="group block bg-white border border-slate-200 rounded-2xl overflow-hidden transition-colors hover:border-slate-300"
     >
       <div className="aspect-[4/3] bg-slate-50 overflow-hidden border-b border-slate-200">

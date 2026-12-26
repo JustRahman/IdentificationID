@@ -25,6 +25,18 @@ class AcceptRequest(BaseModel):
     billing_period: Optional[str] = Field(default=None, pattern="^(monthly|annual)$")
 
 
+def require_current_text(body: AcceptRequest) -> None:
+    """The client must have shown exactly the current published text."""
+    if (
+        body.version != agreement.AGREEMENT_VERSION
+        or body.document_hash != agreement.AGREEMENT_HASH
+        or body.privacy_version != agreement.PRIVACY_VERSION
+        or body.privacy_document_hash != agreement.PRIVACY_HASH
+        or body.checkbox_text_version != agreement.CHECKBOX_TEXT_VERSION
+    ):
+        raise ValidationError("Our Terms have changed. Please reload the page and review them.")
+
+
 @router.get("")
 async def agreement_status(
     user: User = Depends(get_verified_manufacturer),
@@ -46,15 +58,7 @@ async def accept_agreement(
     user: User = Depends(get_verified_manufacturer),
     db: AsyncSession = Depends(get_db),
 ):
-    # The client must have shown exactly the current published text.
-    if (
-        body.version != agreement.AGREEMENT_VERSION
-        or body.document_hash != agreement.AGREEMENT_HASH
-        or body.privacy_version != agreement.PRIVACY_VERSION
-        or body.privacy_document_hash != agreement.PRIVACY_HASH
-        or body.checkbox_text_version != agreement.CHECKBOX_TEXT_VERSION
-    ):
-        raise ValidationError("Our Terms have changed. Please reload the page and review them.")
+    require_current_text(body)
     result = await db.execute(select(Company).where(Company.owner_user_id == user.id))
     company = result.scalar_one_or_none()
     company_name = (company.legal_name or company.display_name) if company else None

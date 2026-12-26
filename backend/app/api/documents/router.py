@@ -7,7 +7,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.documents.schemas import DocumentResponse, DocumentVersionResponse
 from app.api.webhooks.service import dispatch_event
-from app.core.deps import get_db, get_verified_manufacturer
+from app.core.deps import get_company_editor, get_db
 from app.core.exceptions import NotFound, ValidationError
 from app.models.company import Company
 from app.models.product import Product
@@ -47,7 +47,7 @@ async def upload_document(
     file: UploadFile = File(...),
     doc_type: str = Form("manual"),
     title: str = Form(None),
-    user: User = Depends(get_verified_manufacturer),
+    user: User = Depends(get_company_editor),
     db: AsyncSession = Depends(get_db),
 ):
     product = await _get_owned_product(product_id, user, db)
@@ -118,7 +118,7 @@ async def upload_document(
 @router.get("/products/{product_id}/documents", response_model=list[DocumentResponse])
 async def list_documents(
     product_id: str,
-    user: User = Depends(get_verified_manufacturer),
+    user: User = Depends(get_company_editor),
     db: AsyncSession = Depends(get_db),
 ):
     product = await _get_owned_product(product_id, user, db)
@@ -168,7 +168,7 @@ async def upload_new_version(
     doc_id: str,
     request: Request,
     file: UploadFile = File(...),
-    user: User = Depends(get_verified_manufacturer),
+    user: User = Depends(get_company_editor),
     db: AsyncSession = Depends(get_db),
 ):
     result = await db.execute(

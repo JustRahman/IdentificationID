@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState, type FormEvent, use } from "react";
-import { api } from "@/services/api";
+import { api, getAuthHeaders } from "@/services/api";
+import { getActing } from "@/lib/acting";
 import type { Product, ProductTranslation } from "@/types";
 import { CATEGORIES, REGULATED_CATEGORIES, REGULATED_NOTICE, LANGUAGES } from "@/lib/constants";
 import { translateText } from "@/lib/translate";
@@ -30,10 +31,6 @@ interface ImageInfo {
 const tabItems = ["Details", "Images", "Description", "Documents", "Publish"];
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api/v1";
-
-function authHeader() {
-  return { Authorization: `Bearer ${localStorage.getItem("access_token")}` };
-}
 
 export default function EditProductPage({
   params,
@@ -209,7 +206,7 @@ export default function EditProductPage({
       form.append("file", file);
       const res = await fetch(`${API_BASE}/manufacturer/products/${id}/images`, {
         method: "POST",
-        headers: authHeader(),
+        headers: getAuthHeaders(),
         body: form,
       });
       if (!res.ok) {
@@ -245,7 +242,7 @@ export default function EditProductPage({
       form.append("doc_type", docType);
       const res = await fetch(`${API_BASE}/manufacturer/products/${id}/documents`, {
         method: "POST",
-        headers: authHeader(),
+        headers: getAuthHeaders(),
         body: form,
       });
       if (!res.ok) {
@@ -293,6 +290,7 @@ export default function EditProductPage({
   if (loading) return <p className="text-sm text-slate-500">Loading...</p>;
   if (!product) return <p className="text-sm text-red-600">Product not found.</p>;
 
+  const acting = getActing(); // a prepared company has no public page yet
   const currentDesc = getLang(activeLang);
   const publicUrl = typeof window !== "undefined"
     ? `${window.location.origin}/p/${product.identification_id}`
@@ -332,12 +330,12 @@ export default function EditProductPage({
         }
         actions={
           <a
-            href={`/p/${product.identification_id}`}
+            href={acting ? `/admin/prepared/${acting.id}` : `/p/${product.identification_id}`}
             target="_blank"
             rel="noopener noreferrer"
             className={buttonClasses("secondary", "md")}
           >
-            Open Public Page <AppIcon name="external" />
+            {acting ? "Preview" : "Open Public Page"} <AppIcon name="external" />
           </a>
         }
       />

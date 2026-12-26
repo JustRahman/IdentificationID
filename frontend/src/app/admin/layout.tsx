@@ -9,6 +9,7 @@ import { useEffect } from "react";
 
 const adminNavItems: SidebarItem[] = [
   { href: "/admin/companies", label: "Companies", icon: "building" },
+  { href: "/admin/prepared", label: "Prepared pages", icon: "mail" },
   { href: "/admin/products", label: "Products", icon: "box" },
   { href: "/admin/payments", label: "Payments", icon: "card" },
   { href: "/admin/reports", label: "Reports", icon: "flag" },
