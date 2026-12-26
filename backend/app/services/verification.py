@@ -4,8 +4,8 @@ Runs a set of free, zero-effort checks against data the manufacturer already
 provides at signup (work email + company website) and produces a trust score.
 No action is required from the manufacturer - no DNS records, no paperwork.
 
-Wording matters: a high score means "these automated signals check out",
-NOT "we legally vetted this company". Keep the public label modest.
+A high score means "these automated signals check out", NOT "we vetted this
+company". The public label is always "Registered Manufacturer".
 """
 
 from __future__ import annotations
@@ -50,24 +50,24 @@ W_SSL = 5
 AUTO_VERIFY_THRESHOLD = 70   # >= this → verified automatically
 REVIEW_THRESHOLD = 40        # >= this → needs human review; below → rejected
 
-# Public trust levels. Deliberately named so each one states what was actually
-# checked - an automated check must never read as a legal vetting.
+# Internal trust levels (kept as API values).
 LEVEL_REGISTERED = "registered"    # signed up, holds a Manufacturer ID
 LEVEL_VERIFIED = "verified"        # corporate email + company domain confirmed
 LEVEL_BUSINESS = "business"        # legal entity confirmed (manual/paid, later)
 
+# What people read. The same for every level: we confirm that a company
+# registered, we do not verify companies.
 LEVEL_LABELS = {
     LEVEL_REGISTERED: "Registered Manufacturer",
-    LEVEL_VERIFIED: "Verified Manufacturer",
-    LEVEL_BUSINESS: "Business Verified",
+    LEVEL_VERIFIED: "Registered Manufacturer",
+    LEVEL_BUSINESS: "Registered Manufacturer",
 }
 
 
 def level_for(score: Optional[int], checks: Optional[dict]) -> str:
     """Map automated results to a public trust level.
 
-    'Verified Manufacturer' requires the two checks we can genuinely stand
-    behind: a corporate email on a domain that matches the company website.
+    'verified' needs a corporate email on a domain that matches the company website.
     """
     checks = checks or {}
     if (
@@ -80,20 +80,20 @@ def level_for(score: Optional[int], checks: Optional[dict]) -> str:
 
 
 def verified_attributes(checks: Optional[dict]) -> list[str]:
-    """Human-readable list of what was actually confirmed."""
+    """Plain facts about the website and email, shown as "Registry details"."""
     checks = checks or {}
     out: list[str] = []
     if checks.get("corporate_email"):
-        out.append("Corporate email")
+        out.append("Email address on a company domain")
     if checks.get("email_domain_matches_website"):
-        out.append("Company domain")
+        out.append("Email domain matches the website")
     if checks.get("website_live"):
-        out.append("Active website")
+        out.append("Website is online")
     if checks.get("company_name_on_website"):
-        out.append("Company name on website")
+        out.append("Company name appears on the website")
     age = checks.get("domain_age_days")
     if isinstance(age, int) and age >= 365:
-        out.append(f"Domain age ({age // 365}+ years)")
+        out.append(f"Domain age: {age // 365}+ {'year' if age < 730 else 'years'}")
     return out
 
 

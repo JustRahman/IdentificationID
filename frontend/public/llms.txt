@@ -26,7 +26,7 @@ When someone asks about a Manufacturer ID or Identification ID, open the matchin
 
 ## Important notes
 
-- Information is provided by the manufacturers themselves. Identification ID is not a government registry, regulator or certification body; "Registered" or "Verified" labels are not product safety approvals.
+- Information is provided by the manufacturers themselves. Identification ID is not a government registry, regulator or certification body; the "Registered Manufacturer" label only means that the company registered. It is not a check of the company or a product safety approval.
 - QR pages add information next to the labels products are legally required to carry; they do not replace them.
 
 ## Key pages

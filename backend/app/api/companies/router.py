@@ -193,10 +193,10 @@ async def submit_for_verification(
         raise NotFound("No company found")
 
     if company.status == CompanyStatus.verified:
-        raise ValidationError("Company is already verified")
+        raise ValidationError("Company is already registered")
 
     if company.status == CompanyStatus.pending:
-        raise ValidationError("Company is already pending verification")
+        raise ValidationError("Company is already under review")
 
     company.status = CompanyStatus.pending
     await db.flush()

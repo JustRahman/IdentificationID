@@ -61,7 +61,7 @@ export const LEGAL_DOCS: LegalDoc[] = [
   {
     slug: "verification-policy",
     title: "Manufacturer Verification Policy",
-    summary: "What \"Verified Manufacturer\" means, what it does not mean, and how verification can be reviewed or revoked.",
+    summary: "What a manufacturer's registry status means, what it does not mean, and how it can be reviewed or revoked.",
     current: "1.1",
     versions: [{ version: "1.1", effective: "2026-11-01" },
       { version: "1.0", effective: "2026-10-05", until: "2026-11-01" }],

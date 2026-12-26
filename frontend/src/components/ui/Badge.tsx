@@ -6,7 +6,7 @@ export type BadgeTone = "neutral" | "info" | "verified" | "pending" | "error";
 const TONES: Record<BadgeTone, { pill: string; dot: string }> = {
   neutral: { pill: "bg-slate-100 text-slate-700 ring-slate-200", dot: "bg-slate-400" },
   info: { pill: "bg-blue-50 text-blue-700 ring-blue-200", dot: "bg-blue-500" },
-  // green only for verified / active
+  // green only for statuses like active / paid / published, never for a company's registration
   verified: { pill: "bg-emerald-50 text-emerald-800 ring-emerald-200", dot: "bg-emerald-500" },
   // amber only for pending / sample
   pending: { pill: "bg-amber-50 text-amber-800 ring-amber-200", dot: "bg-amber-500" },
@@ -16,7 +16,7 @@ const TONES: Record<BadgeTone, { pill: string; dot: string }> = {
 
 /**
  * Small status pill. Examples:
- *   <Badge tone="verified" icon="check">Registered manufacturer - since Nov 2026</Badge>
+ *   <Badge>Registered Manufacturer - since Nov 2026</Badge>
  *   <Badge tone="pending" dot>Sample page</Badge>
  */
 export function Badge({

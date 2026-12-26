@@ -41,7 +41,6 @@ export function ManufacturerProfileView({
   const inactive = data.registry_status !== "active";
   const since = data.registered_at ? shortMonthYear(data.registered_at) : "";
   const country = countryName(data.country_code);
-  const verified = data.verification_level !== "registered";
 
   const statusBadge = preview ? (
     <Badge tone="pending" dot>Pending activation</Badge>
@@ -51,8 +50,7 @@ export function ManufacturerProfileView({
     <Badge tone="verified" dot>Active</Badge>
   );
 
-  const levelLabel = data.verification_label || "Registered Manufacturer";
-  const levelText = !preview && since ? `${levelLabel} - since ${since}` : levelLabel;
+  const registeredLabel = `Registered Manufacturer${!preview && since ? ` - since ${since}` : ""}`;
 
   const tabs = [
     { id: "overview", label: "Overview" },
@@ -125,10 +123,8 @@ export function ManufacturerProfileView({
         <CompanyLogo name={data.display_name} src={data.logo_url} size="lg" />
         <div className="flex-1 min-w-0">
           <div className="flex flex-wrap items-center gap-2 mb-3">
-            <Link href="/verification" title="See exactly what this status means" className="rounded-full">
-              <Badge tone={verified ? "verified" : "neutral"} icon="check">
-                {levelText}
-              </Badge>
+            <Link href="/verification" title="What registration means" className="rounded-full">
+              <Badge>{registeredLabel}</Badge>
             </Link>
             {statusBadge}
           </div>
@@ -200,16 +196,14 @@ export function ManufacturerProfileView({
               </div>
             )}
 
-            {/* What was actually verified - transparency over a bare checkmark */}
+            {/* Plain facts about the website and email - not a verification of the company */}
             {data.verified_attributes.length > 0 && (
               <div className="mt-6 rounded-2xl border border-slate-200 p-5">
-                <h3 className="text-sm font-semibold text-slate-900 mb-3">Verified by Identification ID</h3>
+                <h3 className="text-sm font-semibold text-slate-900 mb-3">Registry details</h3>
                 <ul className="grid grid-cols-1 @md:grid-cols-2 gap-x-6 gap-y-2">
                   {data.verified_attributes.map((a) => (
-                    <li key={a} className="text-sm inline-flex items-center gap-2 text-slate-700">
-                      <svg className="w-4 h-4 text-emerald-600 shrink-0" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                        <path d="M3.5 8.5l3 3 6-7" />
-                      </svg>
+                    <li key={a} className="text-sm flex items-start gap-2.5 text-slate-700">
+                      <span aria-hidden="true" className="mt-2 h-1 w-1 shrink-0 rounded-full bg-slate-400" />
                       {a}
                     </li>
                   ))}

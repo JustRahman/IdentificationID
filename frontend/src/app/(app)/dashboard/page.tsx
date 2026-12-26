@@ -39,11 +39,13 @@ export default function DashboardPage() {
     return <p className="text-sm text-slate-500">Loading...</p>;
   }
 
-  const companyStatus = company ? company.status.charAt(0).toUpperCase() + company.status.slice(1) : "Not created";
+  // The internal status "verified" only means that the company is registered.
+  const status = company?.status === "verified" ? "registered" : company?.status;
+  const companyStatus = status ? status.charAt(0).toUpperCase() + status.slice(1) : "Not created";
 
   return (
     <div>
-      {/* Verification status banner */}
+      {/* Company status banner */}
       {!company && (
         <Notice
           tone="warning"
@@ -51,22 +53,22 @@ export default function DashboardPage() {
           className="mb-6"
           action={<ButtonLink href="/company" size="sm">Set up company <ArrowRight /></ButtonLink>}
         >
-          Create your company profile to get verified and start publishing products.
+          Create your company profile to register your company and start publishing products.
         </Notice>
       )}
       {company?.status === "pending" && (
-        <Notice tone="info" icon="clock" title="Verification in progress" className="mb-6">
+        <Notice tone="info" icon="clock" title="Review in progress" className="mb-6">
           Your company is under review - typically 1-2 business days. You&apos;ll receive an email once approved.
         </Notice>
       )}
       {company?.status === "rejected" && (
         <Notice
           tone="error"
-          title="Verification rejected"
+          title="Registration not approved"
           className="mb-6"
           action={<ButtonLink href="/company" size="sm" variant="secondary">Update company <ArrowRight /></ButtonLink>}
         >
-          Your company verification was not approved. Please update your company details or contact us at support@identificationid.com.
+          Your company registration was not approved. Please update your company details or contact us at support@identificationid.com.
         </Notice>
       )}
 
@@ -84,7 +86,7 @@ export default function DashboardPage() {
         <StatCard
           label="Company Status"
           value={companyStatus}
-          tone={company?.status === "verified" ? "good" : company?.status === "rejected" ? "bad" : "warn"}
+          tone={company?.status === "verified" ? "default" : company?.status === "rejected" ? "bad" : "warn"}
         />
         <StatCard label="Total Products" value={String(products.length)} />
         <StatCard label="Published" value={String(published)} />

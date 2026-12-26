@@ -64,7 +64,7 @@ export default function PricingPage() {
     },
     {
       q: "Do consumers pay anything?",
-      a: "No. Looking up and verifying products and manufacturers is always free, with no account needed.",
+      a: "No. Looking up products and manufacturers is always free, with no account needed.",
     },
   ];
 
@@ -74,7 +74,7 @@ export default function PricingPage() {
         eyebrow="Pricing"
         title="Start free."
         muted="Pay only when your catalog grows."
-        description="Manufacturers register free until July 1, 2027. Add a paid plan only if you need more products. Consumers always look up and verify products for free."
+        description="Manufacturers register free until July 1, 2027. Add a paid plan only if you need more products. Consumers always look up products for free."
       />
 
       {/* 1. Free offer - the one elevated card */}

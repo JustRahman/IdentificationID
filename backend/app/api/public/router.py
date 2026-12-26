@@ -242,7 +242,7 @@ async def featured_products(
 async def list_companies(
     db: AsyncSession = Depends(get_db),
 ):
-    """Verified manufacturers for the search recommendations page."""
+    """Registered manufacturers for the search recommendations page."""
     result = await db.execute(
         select(Company, func.count(Product.id).label("product_count"))
         .outerjoin(Product, (Product.company_id == Company.id) & (Product.status == ProductStatus.published))

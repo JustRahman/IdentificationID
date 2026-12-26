@@ -6,7 +6,7 @@ import { api } from "@/services/api";
 import { CompanyProfileForm } from "@/components/CompanyProfileForm";
 import { monthYear } from "@/components/ManufacturerProfileView";
 import { useMembership } from "@/lib/membership";
-import { VERIFICATION_DISCLAIMER } from "@/lib/constants";
+import { REGISTRATION_DISCLAIMER } from "@/lib/constants";
 import type { Company } from "@/types";
 import { Badge, buttonClasses } from "@/components/ui";
 import { AppIcon, Notice, PageHeader, StatusPill } from "@/components/app";
@@ -20,16 +20,16 @@ export default function CompanyPage() {
   const [rechecking, setRechecking] = useState(false);
   const { registry } = useMembership();
 
-  async function recheckVerification() {
+  async function rerunChecks() {
     setRechecking(true);
     setError("");
     setMessage("");
     try {
       const updated = await api.post<Company>("/manufacturer/company/verify");
       setCompany(updated);
-      setMessage("Verification checks re-run.");
+      setMessage("Profile checks re-run.");
     } catch {
-      setError("Could not re-run verification");
+      setError("Could not re-run the profile checks");
     } finally {
       setRechecking(false);
     }
@@ -43,6 +43,8 @@ export default function CompanyPage() {
     mx_records: "Domain has mail servers",
     valid_ssl: "Valid HTTPS certificate",
   };
+  const checkKeys = Object.keys(CHECK_LABELS);
+  const passed = checkKeys.filter((key) => company?.trust_checks?.[key] === true).length;
   useEffect(() => {
     api
       .get<Company>("/manufacturer/company")
@@ -155,29 +157,18 @@ export default function CompanyPage() {
         </div>
       )}
 
-      {/* Automated verification */}
+      {/* Automatic profile checks */}
       {company && (
         <div className="bg-white border border-slate-200 rounded-2xl p-5">
           <div className="flex items-start justify-between gap-3 mb-1 flex-wrap">
-            <p className="text-sm font-semibold text-slate-900">Verification</p>
-            {company.trust_score !== null && company.trust_score !== undefined && (
-              <Badge
-                tone={company.trust_score >= 70 ? "verified" : company.trust_score >= 40 ? "pending" : "neutral"}
-                icon={company.trust_score >= 70 ? "check" : undefined}
-                size="xs"
-              >
-                {company.trust_score >= 70
-                  ? "Verified Manufacturer"
-                  : company.trust_score >= 40
-                  ? "Partially verified"
-                  : "Not verified"}{" "}
-                · {company.trust_score}/100
-              </Badge>
+            <p className="text-sm font-semibold text-slate-900">Profile checks</p>
+            {company.trust_checks && (
+              <Badge size="xs">{passed} of {checkKeys.length} passed</Badge>
             )}
           </div>
           <p className="text-xs text-slate-500 mb-4 leading-relaxed">
             These checks run automatically from your website and email - nothing for you to do.
-            Add a company website and use a work email address to score higher.
+            Add a company website and use a work email address to pass more of them.
           </p>
 
           {company.trust_checks ? (
@@ -193,7 +184,7 @@ export default function CompanyPage() {
               })}
               {typeof company.trust_checks.domain_age_days === "number" && (
                 <li className="flex items-center gap-2.5 text-sm py-2">
-                  <CheckDot ok />
+                  <span className="w-5 shrink-0" aria-hidden="true" />
                   <span className="text-slate-800">
                     Domain age:{" "}
                     {Math.floor((company.trust_checks.domain_age_days as number) / 365)} year(s)
@@ -207,7 +198,7 @@ export default function CompanyPage() {
 
           <div className="flex items-center gap-3 flex-wrap">
             <button
-              onClick={recheckVerification}
+              onClick={rerunChecks}
               disabled={rechecking}
               className={buttonClasses("secondary", "sm")}
             >
@@ -221,9 +212,9 @@ export default function CompanyPage() {
           </div>
 
           <p className="text-[11px] text-slate-500 mt-4 pt-3 border-t border-slate-100 leading-relaxed">
-            {VERIFICATION_DISCLAIMER}{" "}
+            {REGISTRATION_DISCLAIMER}{" "}
             <a href="/verification" target="_blank" rel="noopener noreferrer" className="text-accent hover:underline">
-              How verification works
+              How the registry works
             </a>
           </p>
         </div>
@@ -239,7 +230,7 @@ function CheckDot({ ok }: { ok: boolean }) {
     <span
       aria-hidden="true"
       className={`w-5 h-5 rounded-full flex items-center justify-center shrink-0 ${
-        ok ? "bg-emerald-50 text-emerald-600 ring-1 ring-emerald-200" : "ring-1 ring-slate-200 text-transparent"
+        ok ? "bg-slate-100 text-slate-600 ring-1 ring-slate-200" : "ring-1 ring-slate-200 text-transparent"
       }`}
     >
       <AppIcon name="check" className="w-3 h-3" />

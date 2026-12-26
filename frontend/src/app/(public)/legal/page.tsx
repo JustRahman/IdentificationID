@@ -7,7 +7,7 @@ import { SideNav } from "@/components/marketing/SideNav";
 export const metadata = {
   title: "Legal & Trust Center - Identification ID",
   description:
-    "Who operates Identification ID, our legal documents, what Verified Manufacturer means, how to report a problem, and how we handle privacy and security.",
+    "Who operates Identification ID, our legal documents, what Registered Manufacturer means, how to report a problem, and how we handle privacy and security.",
 };
 
 function Mail({ to }: { to: string }) {
@@ -18,7 +18,7 @@ const SECTIONS = [
   { href: "#documents", label: "Legal documents" },
   { href: "#operator", label: "Who operates Identification ID" },
   { href: "#what-we-are", label: "What we are, and are not" },
-  { href: "#verification", label: "Verified Manufacturer" },
+  { href: "#verification", label: "Registered Manufacturer" },
   { href: "#report", label: "Report a problem" },
   { href: "#privacy", label: "Privacy and security" },
   { href: "#outreach", label: "Did we email you?" },
@@ -143,21 +143,21 @@ export default function TrustCenterPage() {
             </p>
           </section>
 
-          {/* Verification */}
+          {/* Registered Manufacturer (the anchor keeps its old name so links still work) */}
           <section id="verification" className="scroll-mt-24">
-            <h2 className={H2}>What &ldquo;Verified Manufacturer&rdquo; means</h2>
+            <h2 className={H2}>What &ldquo;Registered Manufacturer&rdquo; means</h2>
             <div className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 text-[15px] leading-relaxed text-slate-700 space-y-3">
               <p>
-                A manufacturer marked <strong>Verified Manufacturer</strong>{" "}has passed Identification ID&apos;s
-                applicable account and manufacturer checks, for example that its email domain matches its company
-                website.
+                A manufacturer marked <strong>Registered Manufacturer</strong>{" "}has registered its company with
+                Identification ID and publishes its own information here. We confirm the registration only. We do not
+                verify companies.
               </p>
               <p className="text-slate-600">
                 It is not a government certification, product safety approval, or a guarantee that a product is
-                authentic or of good quality. Payment for membership does not buy a verified status.
+                authentic or of good quality. Payment for membership does not change that.
               </p>
               <p>
-                <Link href="/verification" className="text-accent hover:underline underline-offset-4">How verification works</Link>
+                <Link href="/verification" className="text-accent hover:underline underline-offset-4">How the registry works</Link>
                 {" · "}
                 <Link href="/legal/verification-policy" className="text-accent hover:underline underline-offset-4">
                   Manufacturer Verification Policy

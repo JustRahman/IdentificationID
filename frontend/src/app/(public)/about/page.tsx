@@ -50,7 +50,7 @@ export default function AboutPage() {
               <h2 className="text-lg font-semibold text-slate-900">Learn more</h2>
               <ul className="mt-4 grid gap-3 sm:grid-cols-2">
                 {[
-                  { href: "/verification", t: "How verification works", d: "What each manufacturer level checks." },
+                  { href: "/verification", t: "How the registry works", d: "What registration means, and what it does not mean." },
                   { href: "/legal", t: "Legal & Trust Center", d: "Who we are, documents and policies." },
                   { href: "/api", t: "Developer API", d: "Read the registry from your own tools." },
                   { href: "/faq", t: "FAQ", d: "Answers for consumers and manufacturers." },
