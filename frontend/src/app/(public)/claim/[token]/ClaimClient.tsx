@@ -31,24 +31,23 @@ export default function ClaimClient({ token }: { token: string }) {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
 
-  const path = `/claim/${encodeURIComponent(token)}`;
-
   useEffect(() => {
     api
-      .get<{ data: Claim }>(path)
+      .post<{ data: Claim }>("/claim/view", { token })
       .then((res) => {
         setClaim(res.data);
         setEmail(res.data.email);
       })
       .catch((err) => setLinkError(errorText(err) || `We could not open this page. Please try again, or write to ${CONTACT}.`));
-  }, [path]);
+  }, [token]);
 
   async function submit(e: FormEvent) {
     e.preventDefault();
     setSaving(true);
     setError("");
     try {
-      const tokens = await api.post<AuthTokens>(path, {
+      const tokens = await api.post<AuthTokens>("/claim", {
+        token,
         email: email.trim(),
         password,
         agreement: agreementPayload(personName),

@@ -20,10 +20,10 @@ from app.core.deps import get_current_user, get_db
 from app.core.exceptions import Conflict, Forbidden, RateLimited, Unauthorized, ValidationError
 from app.core.security import (
     create_access_token,
-    create_refresh_token,
     decode_token,
     hash_password,
     session_is_current,
+    session_tokens,
     verify_password,
 )
 from app.models.user import User, UserRole
@@ -57,10 +57,7 @@ async def register(
     verify_token = create_access_token(str(user.id), token_type="email_verify", ttl_hours=24)
     background.add_task(send_verification_email, body.email, verify_token)
 
-    return TokenResponse(
-        access_token=create_access_token(str(user.id)),
-        refresh_token=create_refresh_token(str(user.id)),
-    )
+    return TokenResponse(**session_tokens(user))
 
 
 @router.post("/login", response_model=TokenResponse)
@@ -84,10 +81,7 @@ async def login(body: LoginRequest, db: AsyncSession = Depends(get_db)):
             mfa_token=create_access_token(str(user.id), token_type="mfa_pending", ttl_hours=5 / 60),
         )
 
-    return TokenResponse(
-        access_token=create_access_token(str(user.id)),
-        refresh_token=create_refresh_token(str(user.id)),
-    )
+    return TokenResponse(**session_tokens(user))
 
 
 _MFA_FAILS: dict[str, list[float]] = {}
@@ -113,10 +107,7 @@ async def login_mfa(body: MfaLoginRequest, db: AsyncSession = Depends(get_db)):
         _MFA_FAILS[user_id] = fails + [now]
         raise Unauthorized("Wrong code. Use the current 6-digit code from your authenticator app.")
     _MFA_FAILS.pop(user_id, None)
-    return TokenResponse(
-        access_token=create_access_token(str(user.id), extra={"mfa": True}),
-        refresh_token=create_refresh_token(str(user.id), extra={"mfa": True}),
-    )
+    return TokenResponse(**session_tokens(user, mfa=True))
 
 
 @router.post("/refresh", response_model=TokenResponse)
@@ -132,14 +123,10 @@ async def refresh_token(body: RefreshRequest, db: AsyncSession = Depends(get_db)
     if not user or not user.is_active:
         raise Unauthorized("User not found or inactive")
 
-    if not session_is_current(payload, user.password_changed_at):
+    if not session_is_current(payload, user.session_version):
         raise Unauthorized("Your password was changed. Please log in again.")
 
-    extra = {"mfa": True} if payload.get("mfa") else None
-    return TokenResponse(
-        access_token=create_access_token(str(user.id), extra=extra),
-        refresh_token=create_refresh_token(str(user.id), extra=extra),
-    )
+    return TokenResponse(**session_tokens(user, mfa=bool(payload.get("mfa"))))
 
 
 @router.get("/me", response_model=UserResponse)
@@ -191,6 +178,9 @@ async def resend_verification(
 
 # --- Forgot / change password ---
 
+# Lock the user before their links, so a change and a reset at once run one after
+# the other. "No key" lock: it doesn't block new rows that point to the user.
+LOCK = {"key_share": True}
 RESET_SENT = {"message": "If this email exists, we sent a link."}
 
 
@@ -228,14 +218,14 @@ async def reset_password(
 ):
     if not allow(f"reset:{audit.client_ip(request)}", 10, 15 * 60):
         raise RateLimited()
+    row = await one_time_tokens.find(db, body.token, one_time_tokens.PASSWORD_RESET)
+    user = await db.get(User, row.user_id, with_for_update=LOCK) if row else None
     row = await one_time_tokens.find(db, body.token, one_time_tokens.PASSWORD_RESET, lock=True)
-    user = await db.get(User, row.user_id) if one_time_tokens.is_live(row) else None
-    if not user or not user.is_active:
+    if not user or not user.is_active or not one_time_tokens.is_live(row):
         raise ValidationError("This link has expired or was already used. Please request a new one.")
-    now = datetime.now(timezone.utc)
-    row.used_at = now
+    row.used_at = datetime.now(timezone.utc)
     user.password_hash = hash_password(body.new_password)
-    user.password_changed_at = now  # signs out every existing session
+    user.session_version += 1  # signs out every existing session
     await audit.record(db, request, user.id, "user.password.reset", "user", user.id)
     await db.flush()
     return {"message": "Password updated. You can log in now."}
@@ -252,15 +242,13 @@ async def change_password(
         raise Forbidden("The admin password is set on the server.")
     if not allow(f"change:{user.id}", 10, 15 * 60):
         raise RateLimited()
+    await db.refresh(user, with_for_update=LOCK)
     if not user.password_hash or not verify_password(body.current_password, user.password_hash):
         raise ValidationError("Your current password is not correct.")
     user.password_hash = hash_password(body.new_password)
-    user.password_changed_at = datetime.now(timezone.utc)  # signs out other devices
+    user.session_version += 1  # signs out other devices
     await one_time_tokens.revoke_all(db, user.id, one_time_tokens.PASSWORD_RESET)
     await audit.record(db, request, user.id, "user.password.change", "user", user.id)
     await db.flush()
     # New tokens keep this browser signed in.
-    return TokenResponse(
-        access_token=create_access_token(str(user.id)),
-        refresh_token=create_refresh_token(str(user.id)),
-    )
+    return TokenResponse(**session_tokens(user))

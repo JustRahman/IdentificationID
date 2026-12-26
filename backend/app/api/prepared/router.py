@@ -24,7 +24,7 @@ from app.core.config import settings
 from app.core.deps import get_current_admin, get_db
 from app.core.exceptions import AppException, Conflict, NotFound, RateLimited
 from app.core.security import (
-    create_access_token, create_refresh_token, decode_token, hash_password,
+    create_access_token, decode_token, hash_password, session_tokens,
 )
 from app.models.company import Company, CompanyStatus
 from app.models.one_time_token import OneTimeToken
@@ -56,7 +56,12 @@ class PrepareRequest(BaseModel):
         return _clean_website(v)
 
 
-class ClaimRequest(BaseModel):
+class ClaimLink(BaseModel):
+    # In the body, not the address: addresses end up in server logs.
+    token: str = Field(max_length=200)
+
+
+class ClaimRequest(ClaimLink):
     email: EmailStr
     password: str
     # Ticked by the claimant on the page, never by us.
@@ -238,16 +243,16 @@ async def _is_admin(authorization: str | None, db: AsyncSession) -> bool:
     return user is not None and user.role == UserRole.admin
 
 
-@claim_router.get("/{token}")
+@claim_router.post("/view")
 async def view_claim(
-    token: str,
+    body: ClaimLink,
     request: Request,
     authorization: str | None = Header(None),
     db: AsyncSession = Depends(get_db),
 ):
     if not allow(f"claim-view:{audit.client_ip(request)}", 60, 15 * 60):
         raise RateLimited()
-    row = await one_time_tokens.find(db, token, one_time_tokens.CLAIM)
+    row = await one_time_tokens.find(db, body.token, one_time_tokens.CLAIM)
     if not one_time_tokens.is_live(row):
         raise _link_error(row)
     company = (await db.execute(
@@ -266,9 +271,8 @@ async def view_claim(
     }}
 
 
-@claim_router.post("/{token}", response_model=TokenResponse)
+@claim_router.post("", response_model=TokenResponse)
 async def claim_company(
-    token: str,
     body: ClaimRequest,
     request: Request,
     background: BackgroundTasks,
@@ -276,7 +280,7 @@ async def claim_company(
 ):
     if not allow(f"claim:{audit.client_ip(request)}", 10, 15 * 60):
         raise RateLimited()
-    row = await one_time_tokens.find(db, token, one_time_tokens.CLAIM)
+    row = await one_time_tokens.find(db, body.token, one_time_tokens.CLAIM)
     if row is None:
         raise _link_error(None)
     # Lock the company, then the link (same order as creating a link), so two
@@ -285,7 +289,7 @@ async def claim_company(
         select(Company).where(Company.owner_user_id == row.user_id)
         .with_for_update().execution_options(populate_existing=True)
     )).scalar_one_or_none()
-    row = await one_time_tokens.find(db, token, one_time_tokens.CLAIM, lock=True)
+    row = await one_time_tokens.find(db, body.token, one_time_tokens.CLAIM, lock=True)
     if not one_time_tokens.is_live(row) or company is None or not company.is_unclaimed:
         raise _link_error(row)
     require_current_text(body.agreement)
@@ -335,7 +339,4 @@ async def claim_company(
     if not email_confirmed:
         verify_token = create_access_token(str(user.id), token_type="email_verify", ttl_hours=24)
         background.add_task(send_verification_email, user.email, verify_token)
-    return TokenResponse(
-        access_token=create_access_token(str(user.id)),
-        refresh_token=create_refresh_token(str(user.id)),
-    )
+    return TokenResponse(**session_tokens(user))

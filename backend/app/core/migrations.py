@@ -81,7 +81,7 @@ MIGRATIONS = (
     "ALTER TABLE companies ADD COLUMN IF NOT EXISTS prepared_at TIMESTAMPTZ",
     "ALTER TABLE companies ADD COLUMN IF NOT EXISTS claimed_at TIMESTAMPTZ",
     "ALTER TABLE companies ADD COLUMN IF NOT EXISTS claim_email VARCHAR(255)",
-    "ALTER TABLE users ADD COLUMN IF NOT EXISTS password_changed_at TIMESTAMPTZ",
+    "ALTER TABLE users ADD COLUMN IF NOT EXISTS session_version INTEGER NOT NULL DEFAULT 0",
     # A Manufacturer ID is issued only after payment: release IDs that were
     # reserved at sign-up by companies that never paid.
     """UPDATE companies c SET manufacturer_id = NULL

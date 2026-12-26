@@ -2,6 +2,7 @@
 
 import uuid
 from datetime import datetime, timedelta, timezone
+from types import SimpleNamespace
 
 import pytest
 from sqlalchemy import select
@@ -9,7 +10,7 @@ from sqlalchemy import select
 import app.api.auth.router as auth_router
 import app.api.prepared.router as prepared_router
 from app.core.config import settings
-from app.core.security import hash_password
+from app.core.security import hash_password, session_tokens
 from app.models import (
     AgreementAcceptance, AuditLog, Company, DocType, Product, ProductDocument, ProductStatus,
     ProductTranslation, User, UserRole,
@@ -204,8 +205,7 @@ def test_admin_edits_are_audited_and_only_for_unclaimed():
         db.add(normal)
         token = await claim_link(db, admin, company)
         async with client_for(db) as c:
-            r = await c.post(f"/claim/{token}", json={
-                "email": email, "password": PASSWORD, "agreement": AGREEMENT})
+            r = await c.post("/claim", json={"token": token, "email": email, "password": PASSWORD, "agreement": AGREEMENT})
             assert r.status_code == 200, r.text
         async with client_for(db, admin) as c:
             for target in (company, normal):  # claimed, and never prepared
@@ -233,11 +233,11 @@ def test_claim_makes_page_public_and_login_work(_setup, sent):
         assert timedelta(days=29) < stored.expires_at - datetime.now(timezone.utc) <= timedelta(days=30)
 
         async with client_for(db, admin) as c:  # our own look doesn't count as "Opened"
-            assert (await c.get(f"/claim/{token}")).status_code == 200
+            assert (await c.post("/claim/view", json={"token": token})).status_code == 200
         assert await status_of(db, admin, company) == "link_sent"
 
         async with client_for(db) as c:
-            data = (await c.get(f"/claim/{token}")).json()["data"]
+            data = (await c.post("/claim/view", json={"token": token})).json()["data"]
             assert data["email"] == email
             assert data["company"]["display_name"] == company.display_name
             assert data["company"]["verification_label"] == "Registered Manufacturer"
@@ -245,8 +245,7 @@ def test_claim_makes_page_public_and_login_work(_setup, sent):
             assert await status_of(db, admin, company) == "opened"
 
             c.headers["User-Agent"] = "claimant-browser"
-            r = await c.post(f"/claim/{token}", json={
-                "email": email.upper().replace("EXAMPLE.COM", "example.com"),
+            r = await c.post("/claim", json={"token": token, "email": email.upper().replace("EXAMPLE.COM", "example.com"),
                 "password": PASSWORD, "agreement": AGREEMENT})
             assert r.status_code == 200, r.text
             me = await c.get("/auth/me", headers={"Authorization": f"Bearer {r.json()['access_token']}"})
@@ -256,9 +255,8 @@ def test_claim_makes_page_public_and_login_work(_setup, sent):
             assert login.status_code == 200 and login.json()["access_token"]
 
             # Single use.
-            for r in (await c.get(f"/claim/{token}"),
-                      await c.post(f"/claim/{token}", json={
-                          "email": new_email(), "password": PASSWORD, "agreement": AGREEMENT})):
+            for r in (await c.post("/claim/view", json={"token": token}),
+                      await c.post("/claim", json={"token": token, "email": new_email(), "password": PASSWORD, "agreement": AGREEMENT})):
                 assert r.status_code == 410 and "already been used" in r.json()["error"]["message"]
 
         assert await status_of(db, admin, company) == "claimed"
@@ -286,8 +284,7 @@ def test_claim_with_other_email_must_verify_it(sent):
         token = await claim_link(db, admin, company)
         other = new_email()
         async with client_for(db) as c:
-            r = await c.post(f"/claim/{token}", json={
-                "email": other, "password": PASSWORD, "agreement": AGREEMENT})
+            r = await c.post("/claim", json={"token": token, "email": other, "password": PASSWORD, "agreement": AGREEMENT})
             assert r.status_code == 200, r.text
             owner = await db.get(User, company.owner_user_id)
             assert owner.email == other and owner.email_verified_at is None
@@ -312,10 +309,10 @@ def test_claim_rejects_bad_input():
                 ({"email": email, "password": PASSWORD}, 422),  # agreement not ticked
                 ({**good, "agreement": {**AGREEMENT, "document_hash": "old"}}, 422),
             ):
-                r = await c.post(f"/claim/{token}", json=body)
+                r = await c.post("/claim", json={**body, "token": token})
                 assert r.status_code == status, r.text
             assert company.is_unclaimed
-            assert (await c.post(f"/claim/{token}", json=good)).status_code == 200  # still works
+            assert (await c.post("/claim", json={**good, "token": token})).status_code == 200  # still works
         async with client_for(db, admin) as c:
             r = await c.post("/admin/prepared", json={
                 "company_name": "Second", "country_code": "TR", "contact_email": existing.email})
@@ -334,11 +331,11 @@ def test_expired_replaced_and_unknown_links_rejected():
         row = (await db.execute(select(OneTimeToken).where(
             OneTimeToken.user_id == company.owner_user_id, OneTimeToken.revoked_at.is_(None)))).scalar_one()
         async with client_for(db) as c:
-            assert (await c.get(f"/claim/{second}")).status_code == 200
+            assert (await c.post("/claim/view", json={"token": second})).status_code == 200
             row.expires_at = datetime.now(timezone.utc) - timedelta(seconds=1)
             await db.flush()
             for token in (first, second, "not-a-token"):
-                for r in (await c.get(f"/claim/{token}"), await c.post(f"/claim/{token}", json=body)):
+                for r in (await c.post("/claim/view", json={"token": token}), await c.post("/claim", json={**body, "token": token})):
                     assert r.status_code == 410
                     assert "hello@identificationid.com" in r.json()["error"]["message"]
         assert company.is_unclaimed
@@ -354,9 +351,8 @@ def test_claim_works_after_free_offer_ended(monkeypatch):
         company, _, email = await prepare(db, admin)
         token = await claim_link(db, admin, company)
         async with client_for(db) as c:
-            assert (await c.get(f"/claim/{token}")).json()["data"]["free_until"] is None
-            r = await c.post(f"/claim/{token}", json={
-                "email": email, "password": PASSWORD, "agreement": AGREEMENT})
+            assert (await c.post("/claim/view", json={"token": token})).json()["data"]["free_until"] is None
+            r = await c.post("/claim", json={"token": token, "email": email, "password": PASSWORD, "agreement": AGREEMENT})
             assert r.status_code == 200
         assert company.claimed_at and not company.registry_active and company.manufacturer_id is None
 
@@ -367,7 +363,7 @@ def test_claim_is_rate_limited():
     async def scenario(db):
         async with client_for(db) as c:
             body = {"email": new_email(), "password": PASSWORD, "agreement": AGREEMENT}
-            codes = [(await c.post("/claim/guess", json=body)).status_code for _ in range(11)]
+            codes = [(await c.post("/claim", json={**body, "token": "guess"})).status_code for _ in range(11)]
         assert codes == [410] * 10 + [429]
 
     run(scenario)
@@ -412,11 +408,13 @@ def test_forgot_password_flow(sent):
             assert await login(PASSWORD) == 200
 
             # Sessions from before the reset stop working.
-            user.password_changed_at = datetime.now(timezone.utc) + timedelta(seconds=5)
-            await db.flush()
             r = await c.get("/auth/me", headers={"Authorization": f"Bearer {old['access_token']}"})
             assert r.status_code == 401
             r = await c.post("/auth/refresh", json={"refresh_token": old["refresh_token"]})
+            assert r.status_code == 401
+            # So do tokens from a login that had read the user before the reset but finished after it.
+            late = session_tokens(SimpleNamespace(id=user.id, session_version=0))
+            r = await c.post("/auth/refresh", json={"refresh_token": late["refresh_token"]})
             assert r.status_code == 401
 
     run(scenario)
@@ -433,7 +431,7 @@ def test_expired_reset_link_and_wrong_purpose_rejected(sent):
             token = sent[0][2]
             row = (await db.execute(select(OneTimeToken).where(
                 OneTimeToken.user_id == user.id))).scalar_one()
-            assert (await c.get(f"/claim/{token}")).status_code == 410
+            assert (await c.post("/claim/view", json={"token": token})).status_code == 410
             row.expires_at = datetime.now(timezone.utc) - timedelta(seconds=1)
             await db.flush()
             for t in (token, claim_token):

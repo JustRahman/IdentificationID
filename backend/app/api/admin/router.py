@@ -15,7 +15,7 @@ from app.models.company import Company, CompanyStatus
 from app.models.payment import Payment
 from app.models.product import Product, ProductStatus
 from app.models.user import User
-from app.core.security import create_access_token, create_refresh_token
+from app.core.security import session_tokens
 from app.services import audit, totp
 from app.services.suppression import suppress
 
@@ -398,8 +398,7 @@ async def admin_2fa_enable(
     # Keep this session working: it just proved the second factor.
     return {"success": True, "data": {
         "enabled": True,
-        "access_token": create_access_token(str(admin.id), extra={"mfa": True}),
-        "refresh_token": create_refresh_token(str(admin.id), extra={"mfa": True}),
+        **session_tokens(admin, mfa=True),
     }}
 
 

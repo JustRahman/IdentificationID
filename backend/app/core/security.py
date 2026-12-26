@@ -27,7 +27,7 @@ def create_access_token(
     else:
         expire = datetime.now(timezone.utc) + timedelta(minutes=settings.jwt_access_ttl_min)
     return jwt.encode(
-        {"sub": user_id, "iat": datetime.now(timezone.utc), "exp": expire, "type": token_type, **(extra or {})},
+        {"sub": user_id, "exp": expire, "type": token_type, **(extra or {})},
         settings.jwt_secret,
         algorithm=settings.jwt_algorithm,
     )
@@ -36,15 +36,27 @@ def create_access_token(
 def create_refresh_token(user_id: str, extra: dict | None = None) -> str:
     expire = datetime.now(timezone.utc) + timedelta(days=settings.jwt_refresh_ttl_days)
     return jwt.encode(
-        {"sub": user_id, "iat": datetime.now(timezone.utc), "exp": expire, "type": "refresh", **(extra or {})},
+        {"sub": user_id, "exp": expire, "type": "refresh", **(extra or {})},
         settings.jwt_secret,
         algorithm=settings.jwt_algorithm,
     )
 
 
-def session_is_current(payload: dict, password_changed_at: datetime | None) -> bool:
-    """False for sessions started before the last password change or reset."""
-    return password_changed_at is None or payload.get("iat", 0) >= int(password_changed_at.timestamp())
+def session_tokens(user, mfa: bool = False) -> dict:
+    """Access and refresh token tied to the user's current session version."""
+    extra = {"sv": user.session_version, **({"mfa": True} if mfa else {})}
+    return {
+        "access_token": create_access_token(str(user.id), extra=extra),
+        "refresh_token": create_refresh_token(str(user.id), extra=extra),
+    }
+
+
+def session_is_current(payload: dict, session_version: int) -> bool:
+    """False for sessions started before the last password change or reset.
+
+    Tokens from before versions existed have none and count as 0.
+    """
+    return payload.get("sv", 0) == session_version
 
 
 def decode_token(token: str) -> dict | None:

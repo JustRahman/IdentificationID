@@ -44,7 +44,7 @@ async def get_current_user(
     user = result.scalar_one_or_none()
     if not user or not user.is_active:
         raise Unauthorized("User not found or inactive")
-    if not session_is_current(payload, user.password_changed_at):
+    if not session_is_current(payload, user.session_version):
         raise Unauthorized("Your password was changed. Please log in again.")
 
     request.state.token_mfa = bool(payload.get("mfa"))
