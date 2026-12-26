@@ -18,7 +18,6 @@ from app.core.deps import get_company_editor, get_db
 from app.core.exceptions import Forbidden, NotFound, ValidationError
 from app.models.company import Company, CompanyStatus
 from app.models.product import Product, ProductStatus
-from app.models.product_document import ProductDocument, DocType
 from app.models.product_translation import ProductTranslation
 from app.models.subscription import Subscription, SubscriptionStatus
 from app.models.user import User
@@ -197,15 +196,7 @@ async def publish_product(
     if not tr.scalar_one_or_none():
         errors.append("English description is required")
 
-    # Check for manual document
-    doc = await db.execute(
-        select(ProductDocument).where(
-            ProductDocument.product_id == product.id,
-            ProductDocument.doc_type == DocType.manual,
-        )
-    )
-    if not doc.scalar_one_or_none():
-        errors.append("At least one manual document is required")
+    # Documents (manuals, care guides) are optional: many manufacturers have none.
 
     if errors:
         raise ValidationError("Cannot publish product", details={"errors": errors})

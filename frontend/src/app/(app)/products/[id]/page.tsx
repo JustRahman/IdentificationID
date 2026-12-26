@@ -302,7 +302,7 @@ export default function EditProductPage({
     { label: "Details", done: !!(name && category) },
     { label: "Image", done: images.length > 0 },
     { label: "Description", done: !!(descFields["en"]?.short || descFields["en"]?.full) },
-    { label: "Document", done: documents.length > 0 },
+    { label: "Document (optional)", done: documents.length > 0 },
     { label: "Published", done: product.status === "published" },
   ];
   const doneCount = completionSteps.filter((s) => s.done).length;
@@ -575,7 +575,6 @@ export default function EditProductPage({
             <ul className="text-sm text-slate-600 list-disc pl-5 space-y-1.5">
               <li>Product name is filled</li>
               <li>English description is added</li>
-              <li>At least one manual document is uploaded</li>
             </ul>
             {product.status === "published" ? (
               <Notice tone="success">This product is already published.</Notice>

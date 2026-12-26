@@ -273,7 +273,7 @@ export default function ProductPageClient({
 
   const tabs = [
     { id: "specs", label: "Specifications" },
-    { id: "docs", label: "Manuals & documents", count: docCount },
+    ...(docCount > 0 ? [{ id: "docs", label: "Manuals & documents", count: docCount }] : []),
     { id: "safety", label: "Safety" },
     { id: "maker", label: "Manufacturer" },
   ];
