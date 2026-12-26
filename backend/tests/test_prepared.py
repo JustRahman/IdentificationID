@@ -1,13 +1,16 @@
 """Prepared pages (hidden until claimed) and forgot / change password."""
 
 import uuid
+from contextlib import asynccontextmanager
 from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
+from unittest.mock import AsyncMock
 
 import pytest
 from sqlalchemy import select
 
 import app.api.auth.router as auth_router
+import app.api.companies.router as companies_router
 import app.api.prepared.router as prepared_router
 from app.core.config import settings
 from app.core.security import hash_password, session_tokens
@@ -32,6 +35,8 @@ def _setup(monkeypatch):
     # Any address counts as pinged; nothing is sent.
     pings: list[str] = []
     monkeypatch.setattr(indexnow, "notify", lambda *paths: pings.extend(paths))
+    # The real one opens its own database session and looks at real websites.
+    monkeypatch.setattr(prepared_router, "run_checks_after_claim", AsyncMock())
     yield pings
 
 
@@ -365,6 +370,44 @@ def test_claim_is_rate_limited():
             body = {"email": new_email(), "password": PASSWORD, "agreement": AGREEMENT}
             codes = [(await c.post("/claim", json={**body, "token": "guess"})).status_code for _ in range(11)]
         assert codes == [410] * 10 + [429]
+
+    run(scenario)
+
+
+def test_profile_checks_run_only_after_claim(monkeypatch):
+    evaluate = AsyncMock(return_value={"score": 80, "checks": {"website_live": True}})
+    monkeypatch.setattr(companies_router, "evaluate_company", evaluate)
+    monkeypatch.setattr(prepared_router, "run_checks_after_claim", companies_router.run_checks_after_claim)
+
+    async def scenario(db):
+        @asynccontextmanager
+        async def same_session():
+            yield db
+
+        monkeypatch.setattr(companies_router, "AsyncSessionLocal", same_session)
+        monkeypatch.setattr(db, "commit", db.flush)  # nothing from a test stays in the database
+
+        admin = await make_user(db, UserRole.admin)
+        company, _, email = await prepare(db, admin)
+        async with client_for(db, admin) as c:
+            c.headers["X-Prepared-Company"] = str(company.id)
+            for r in (await c.get("/manufacturer/company"),
+                      await c.put("/manufacturer/company", json={"website": "https://example.com"}),
+                      await c.post("/manufacturer/company/verify")):
+                assert r.status_code == 200, r.text
+        token = await claim_link(db, admin, company)
+        async with client_for(db) as c:
+            data = (await c.post("/claim/view", json={"token": token})).json()["data"]
+            assert data["company"]["verified_attributes"] == []
+            evaluate.assert_not_awaited()
+            assert company.trust_score is None and company.trust_checks is None
+
+            r = await c.post("/claim", json={
+                "token": token, "email": email, "password": PASSWORD, "agreement": AGREEMENT})
+            assert r.status_code == 200, r.text
+        evaluate.assert_awaited_once()
+        assert evaluate.await_args.kwargs["website"] == "https://example.com"
+        assert company.trust_score == 80 and company.trust_checked_at
 
     run(scenario)
 

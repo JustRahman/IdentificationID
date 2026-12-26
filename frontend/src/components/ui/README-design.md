@@ -14,7 +14,7 @@ Import from `@/components/ui` (barrel) or the single file. Layout: `@/components
 | Hairlines | `border-slate-200` (stronger: `border-slate-300`) |
 | Brand blue (CTAs, links, focus, eyebrows) | `bg-accent`, `hover:bg-accent-hover`, `text-accent`, soft `bg-blue-50` |
 | Navy (ONE dark band per page max) | `bg-navy` |
-| Status | green = verified / active only (`Badge tone="verified"`), amber = pending / sample only (`tone="pending"`), red = errors only (`tone="error"`) |
+| Status | green = active / paid / published only (`Badge tone="verified"`), amber = pending / sample only (`tone="pending"`), red = errors only (`tone="error"`) |
 
 Never: orange / yellow / multicolor cards, gradients behind text, emoji, em dashes (use " - ").
 
@@ -49,10 +49,11 @@ import { Button, ButtonLink, ArrowRight, Badge, IdChip, CopyButton, FactList, Fa
 
 **Badge** - tones `neutral | info | verified | pending | error`, `dot`, `icon="check" | "shield"`, `size="xs" | "sm"`.
 ```tsx
-<Badge tone="verified" icon="check">Registered manufacturer - since Nov 2026</Badge>
+<Badge>Registered Manufacturer - since Nov 2026</Badge>
+<Badge tone="verified" dot>Active</Badge>
 <Badge tone="pending" dot>Sample page</Badge>
 ```
-For the plain "Registered Manufacturer" level use `tone="neutral" icon="check"`; green only for verified / active.
+Every company gets the same grey "Registered Manufacturer" badge: no green and no check mark, because we do not verify companies. Green only for active / paid / published.
 
 **IdChip** - official ID display with copy.
 ```tsx
@@ -96,7 +97,7 @@ For the plain "Registered Manufacturer" level use `tone="neutral" icon="check"`;
 ```
 Icons: `box | search | photo | building | document`.
 
-**DisclaimerBar** - grey neutral note. Default text: "Information is published by the manufacturer. Identification ID confirms registration only." Pass legal texts (e.g. `PRODUCT_DISCLAIMER`, `VERIFICATION_DISCLAIMER` from `@/lib/constants`) verbatim as children.
+**DisclaimerBar** - grey neutral note. Default text: "Information is published by the manufacturer. Identification ID confirms registration only." Pass legal texts (e.g. `PRODUCT_DISCLAIMER`, `REGISTRATION_DISCLAIMER` from `@/lib/constants`) verbatim as children.
 ```tsx
 <DisclaimerBar />
 <DisclaimerBar action={<button ...>Report this profile</button>}>{PRODUCT_DISCLAIMER}</DisclaimerBar>

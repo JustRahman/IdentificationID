@@ -1,3 +1,4 @@
+import uuid
 from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends, Request
@@ -6,6 +7,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from app.api.companies.schemas import CompanyCreate, CompanyResponse, CompanyUpdate
+from app.core.database import AsyncSessionLocal
 from app.core.deps import get_company_editor, get_db
 from app.core.exceptions import Conflict, NotFound, ValidationError
 from app.api.public.router import manufacturer_profile
@@ -46,6 +48,16 @@ async def _run_verification(company: Company, user: User, db: AsyncSession) -> N
         await db.flush()
     except Exception:
         pass
+
+
+async def run_checks_after_claim(company_id: uuid.UUID) -> None:
+    """First profile checks of a prepared company, in the background once it has a real owner."""
+    async with AsyncSessionLocal() as db:
+        company = await db.get(Company, company_id)
+        user = await db.get(User, company.owner_user_id) if company else None
+        if user is not None:
+            await _run_verification(company, user, db)
+            await db.commit()
 
 
 @router.post("", response_model=CompanyResponse)
@@ -196,10 +208,10 @@ async def submit_for_verification(
         raise NotFound("No company found")
 
     if company.status == CompanyStatus.verified:
-        raise ValidationError("Company is already verified")
+        raise ValidationError("Company is already registered")
 
     if company.status == CompanyStatus.pending:
-        raise ValidationError("Company is already pending verification")
+        raise ValidationError("Company is already under review")
 
     company.status = CompanyStatus.pending
     await db.flush()

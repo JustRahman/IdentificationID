@@ -222,7 +222,7 @@ export default function ApiDocsPage() {
           <section id="lookup" className="scroll-mt-24">
             <h2 className="text-2xl font-semibold tracking-tight text-slate-900 mb-3">Lookup</h2>
             <Get path="/lookup/{identification_id}" />
-            <p className="text-sm text-slate-600 my-3">Check whether <em>any</em> Identification ID is registered and published, and see which manufacturer registered it.</p>
+            <p className="text-sm text-slate-600 my-3">Check whether <em>any</em> Identification ID is registered and published, and see which manufacturer registered it. The <code className="text-xs font-mono bg-slate-100 px-1.5 py-0.5 rounded border border-slate-200">verified</code> field only means that the ID is registered and published - it does not mean that we checked the company or the product.</p>
             <Code title="Request">{`curl ${BASE}/lookup/IID-4F9A-2K7Q \\
   -H "X-API-Key: iid_live_…"`}</Code>
             <Code title="Response 200">{`{

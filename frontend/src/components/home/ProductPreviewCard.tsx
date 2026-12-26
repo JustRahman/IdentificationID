@@ -75,8 +75,8 @@ export function ProductPreviewCard({ product }: { product: ProductData | null })
           <div className="p-5 sm:p-6 text-left">
             <div className="flex flex-wrap items-center gap-2 mb-3">
               {p ? (
-                <Badge tone={p.company.verification_level === "registered" ? "neutral" : "verified"} icon="check" size="xs">
-                  {p.company.verification_label || "Registered manufacturer"}
+                <Badge size="xs">
+                  Registered Manufacturer
                 </Badge>
               ) : (
                 <Badge tone="pending" size="xs" dot>

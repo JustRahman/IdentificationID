@@ -18,6 +18,7 @@ from sqlalchemy.orm import selectinload
 
 from app.api.agreement.router import AcceptRequest, require_current_text
 from app.api.auth.schemas import TokenResponse, min_password_length
+from app.api.companies.router import run_checks_after_claim
 from app.api.companies.schemas import _clean_website
 from app.api.public.router import manufacturer_profile, product_page
 from app.core.config import settings
@@ -339,4 +340,5 @@ async def claim_company(
     if not email_confirmed:
         verify_token = create_access_token(str(user.id), token_type="email_verify", ttl_hours=24)
         background.add_task(send_verification_email, user.email, verify_token)
+    background.add_task(run_checks_after_claim, company.id)
     return TokenResponse(**session_tokens(user))

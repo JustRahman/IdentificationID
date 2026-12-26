@@ -22,7 +22,7 @@ export const REGULATED_CATEGORIES = new Set([
   "medical", "pharmaceuticals", "food_beverage", "toys", "baby_children", "automotive",
 ]);
 export const REGULATED_NOTICE =
-  "Additional verification may be required for regulated product categories.";
+  "Additional review may be required for regulated product categories.";
 
 // ── Legal wording (shown verbatim; keep in sync with the Manufacturer Agreement) ──
 // Terms of Service and Manufacturer Agreement shown at checkout. Must match
@@ -35,8 +35,8 @@ export const PRIVACY_HASH = "d421fa07d336025ff982109ee860f93db0d5dee20470671d65d
 export const CHECKBOX_TEXT_VERSION = "2026-10-05";
 export const PRODUCT_DISCLAIMER =
   "Product information is provided and maintained by the manufacturer. Identification ID provides product identity and registry infrastructure and does not manufacture, sell, certify or warrant this product.";
-export const VERIFICATION_DISCLAIMER =
-  "Verification confirms specific account and company attributes checked by Identification ID. It is not government certification, product safety approval, or a guarantee of product authenticity or quality.";
+export const REGISTRATION_DISCLAIMER =
+  "Registered Manufacturer means that the company registered with Identification ID and publishes its own information here. It is not government certification, product safety approval, or a guarantee of product authenticity or quality.";
 
 export const CATEGORY_LABELS: Record<string, string> = Object.fromEntries(
   CATEGORIES.map((c) => [c.value, c.label])

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { CATEGORY_LABELS, LANGUAGES, VERIFICATION_DISCLAIMER } from "@/lib/constants";
+import { CATEGORY_LABELS, LANGUAGES, REGISTRATION_DISCLAIMER } from "@/lib/constants";
 import { PublicPageNotice } from "@/components/PublicPageNotice";
 import { translateText } from "@/lib/translate";
 import { getPreview } from "@/lib/previews";
@@ -354,13 +354,9 @@ export default function ProductPageClient({
           </h1>
 
           <div className="mt-4 flex flex-wrap items-center gap-2">
-            <Link href="/verification" title={VERIFICATION_DISCLAIMER} className="rounded-full">
-              <Badge
-                tone={preview ? "pending" : company.verification_level === "registered" ? "neutral" : "verified"}
-                icon={preview ? undefined : "check"}
-                dot={!!preview}
-              >
-                {company.verification_label || "Registered Manufacturer"}
+            <Link href="/verification" title={REGISTRATION_DISCLAIMER} className="rounded-full">
+              <Badge tone={preview ? "pending" : "neutral"} dot={!!preview}>
+                {preview ? company.verification_label : "Registered Manufacturer"}
               </Badge>
             </Link>
             {inactive && <Badge tone="neutral" dot>Manufacturer inactive</Badge>}
@@ -558,10 +554,15 @@ export default function ProductPageClient({
         </section>
       </div>
 
-      {preview || unclaimed ? (
+      {preview ? (
         <DisclaimerBar className="mt-12" />
       ) : (
-        <PublicPageNotice targetType="product" targetId={product.identification_id} underReview={!!product.under_review} />
+        <PublicPageNotice
+          targetType="product"
+          targetId={product.identification_id}
+          showReport={!unclaimed}
+          underReview={!!product.under_review}
+        />
       )}
     </div>
   );

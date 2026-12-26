@@ -3,7 +3,7 @@
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { api } from "@/services/api";
-import { PRODUCT_DISCLAIMER, VERIFICATION_DISCLAIMER } from "@/lib/constants";
+import { PRODUCT_DISCLAIMER, REGISTRATION_DISCLAIMER } from "@/lib/constants";
 import { DisclaimerBar } from "@/components/ui/DisclaimerBar";
 
 // Reasons from the IP & Trademark Complaint Policy.
@@ -144,7 +144,7 @@ function ReportForm({
 
 /**
  * Legal notice for public product and manufacturer pages: who provides the
- * information, what verification means, and a way to report problems.
+ * information, what registration means, and a way to report problems.
  */
 export function PublicPageNotice({
   targetType,
@@ -187,9 +187,9 @@ export function PublicPageNotice({
         {PRODUCT_DISCLAIMER}
       </DisclaimerBar>
       <p className="text-xs text-slate-500 leading-relaxed px-1">
-        {VERIFICATION_DISCLAIMER}{" "}
+        {REGISTRATION_DISCLAIMER}{" "}
         <Link href="/verification" className="text-accent hover:underline">
-          What does Verified mean?
+          What does registration mean?
         </Link>
         {" - "}
         <Link href="/legal" className="text-accent hover:underline">

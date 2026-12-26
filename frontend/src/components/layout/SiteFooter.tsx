@@ -12,7 +12,7 @@ const COLUMNS: { title: string; links: { href: string; label: string }[] }[] = [
     links: [
       { href: "/search", label: "Search" },
       { href: "/lookup", label: "Look up an ID" },
-      { href: "/verification", label: "Verification" },
+      { href: "/verification", label: "How the registry works" },
       { href: "/api", label: "API" },
     ],
   },
