@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { COMPANY, copyrightLine } from "@/lib/constants";
+import { COMPANY, FACEBOOK_URL, copyrightLine } from "@/lib/constants";
 import { YOUTUBE_CHANNEL_URL } from "@/components/video/videos";
 import { Logo } from "./Logo";
 
@@ -31,7 +31,7 @@ const COLUMNS: { title: string; links: { href: string; label: string }[] }[] = [
     links: [
       { href: "/about", label: "About" },
       { href: "/faq", label: "FAQ" },
-      { href: `mailto:${COMPANY.supportEmail}`, label: "Contact" },
+      { href: "/contact", label: "Contact" },
     ],
   },
   {
@@ -63,17 +63,30 @@ export function SiteFooter() {
               A global encyclopedia of manufacturers and products. Permanent Manufacturer IDs and Identification IDs,
               with information published by the manufacturer.
             </p>
-            <a
-              href={YOUTUBE_CHANNEL_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="Identification ID on YouTube"
-              className="mt-4 inline-flex h-11 w-11 items-center justify-center rounded-lg border border-slate-200 bg-white text-red-600 transition-colors hover:border-slate-300 hover:bg-slate-50"
-            >
-              <svg className="h-6 w-6" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                <path fillRule="evenodd" d="M5 5h14a4 4 0 014 4v6a4 4 0 01-4 4H5a4 4 0 01-4-4V9a4 4 0 014-4zm5 3.5v7l6-3.5z" />
-              </svg>
-            </a>
+            <div className="mt-4 flex gap-2">
+              <a
+                href={YOUTUBE_CHANNEL_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Identification ID on YouTube"
+                className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-slate-200 bg-white text-red-600 transition-colors hover:border-slate-300 hover:bg-slate-50"
+              >
+                <svg className="h-6 w-6" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path fillRule="evenodd" d="M5 5h14a4 4 0 014 4v6a4 4 0 01-4 4H5a4 4 0 01-4-4V9a4 4 0 014-4zm5 3.5v7l6-3.5z" />
+                </svg>
+              </a>
+              <a
+                href={FACEBOOK_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Identification ID on Facebook"
+                className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-slate-200 bg-white text-blue-600 transition-colors hover:border-slate-300 hover:bg-slate-50"
+              >
+                <svg className="h-6 w-6" viewBox="-2 -2 28 28" fill="currentColor" aria-hidden="true">
+                  <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
+                </svg>
+              </a>
+            </div>
           </div>
           {COLUMNS.map((col) => (
             <div key={col.title}>
@@ -81,15 +94,9 @@ export function SiteFooter() {
               <ul className="space-y-2.5 text-sm">
                 {col.links.map((l) => (
                   <li key={l.href}>
-                    {l.href.startsWith("mailto:") ? (
-                      <a href={l.href} className="text-slate-600 hover:text-slate-900 transition-colors">
-                        {l.label}
-                      </a>
-                    ) : (
-                      <Link href={l.href} className="text-slate-600 hover:text-slate-900 transition-colors">
-                        {l.label}
-                      </Link>
-                    )}
+                    <Link href={l.href} className="text-slate-600 hover:text-slate-900 transition-colors">
+                      {l.label}
+                    </Link>
                   </li>
                 ))}
               </ul>

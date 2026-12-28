@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { AuthProvider } from "@/lib/auth";
+import { FACEBOOK_URL } from "@/lib/constants";
 import { LanguageProvider } from "@/lib/i18n";
+import { YOUTUBE_CHANNEL_URL } from "@/components/video/videos";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -32,6 +34,8 @@ const SITE_JSON_LD = {
       name: "Identification ID",
       legalName: "Global Product Identification Inc.",
       url: "https://identificationid.com",
+      logo: "https://identificationid.com/logo-512.png",
+      sameAs: [FACEBOOK_URL, YOUTUBE_CHANNEL_URL],
       email: "hello@identificationid.com",
       address: { "@type": "PostalAddress", addressCountry: "CA" },
       description:

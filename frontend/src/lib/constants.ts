@@ -214,6 +214,8 @@ export const COMPANY = {
   supportEmail: "support@identificationid.com",
 };
 
+export const FACEBOOK_URL = "https://www.facebook.com/IdentificationIDGlobal";
+
 /** Current year, used in copyright lines. */
 export function copyrightLine(): string {
   return `© ${new Date().getFullYear()} ${COMPANY.legalName} All rights reserved.`;
