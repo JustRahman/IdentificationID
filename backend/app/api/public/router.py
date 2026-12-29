@@ -14,7 +14,7 @@ from app.models.product_document_version import ProductDocumentVersion
 from app.models.product_image import ProductImage
 from app.models.product_translation import ProductTranslation
 from app.models.subscription import Subscription
-from app.services import storage
+from app.services import search, storage
 from app.services.registry_review import is_under_review
 from app.services.demo import is_hidden_company, public_company_filter
 from app.services.membership import Membership, get_membership, membership_for
@@ -162,38 +162,18 @@ async def lookup_product(
 
 
 @router.get("/search")
-async def search_products(
+async def search_registry(
     q: str = Query(..., min_length=1),
-    page: int = Query(1, ge=1),
+    page: int = Query(1, ge=1, le=10_000),
     per_page: int = Query(20, ge=1, le=100),
     db: AsyncSession = Depends(get_db),
 ):
-    like = f"%{q}%"
-    base = (
-        select(Product)
-        .join(Product.company)
-        .where(Product.status == ProductStatus.published, public_company_filter())
-    )
-    search_filter = (
-        Product.name.ilike(like)
-        | Product.brand.ilike(like)
-        | Product.category.ilike(like)
-        | Company.display_name.ilike(like)
-    )
-    query = base.where(search_filter).order_by(Product.published_at.desc())
+    """Products and companies for a name, brand, model, description, country or ID.
 
-    count_q = select(func.count()).select_from(
-        base.where(search_filter).subquery()
-    )
-    total = (await db.execute(count_q)).scalar() or 0
-
-    result = await db.execute(
-        query.options(selectinload(Product.company), selectinload(Product.images))
-        .offset((page - 1) * per_page)
-        .limit(per_page)
-    )
-    products = result.scalars().all()
-
+    `data` and `meta` are the products. `companies`, `id_match` (exactly one
+    page has this ID) and `suggestions` (only when nothing was found) come on top.
+    """
+    found = await search.search(q, page, per_page, db)
     return {
         "success": True,
         "data": [
@@ -205,9 +185,22 @@ async def search_products(
                 "manufacturer": p.company.display_name,
                 "cover_image": p.images[0].url if p.images else None,
             }
-            for p in products
+            for p in found.products
         ],
-        "meta": {"total": total, "page": page, "per_page": per_page},
+        "companies": [
+            {
+                "display_name": c.display_name,
+                "manufacturer_id": c.manufacturer_id,
+                "country_code": c.country_code,
+                "website": c.website,
+                "logo_url": c.logo_url,
+                "product_count": count,
+            }
+            for c, count in found.companies
+        ],
+        "id_match": found.id_match,
+        "suggestions": found.suggestions,
+        "meta": {"total": found.total, "page": page, "per_page": per_page},
     }
 
 

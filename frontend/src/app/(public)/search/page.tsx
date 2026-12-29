@@ -1,12 +1,12 @@
 "use client";
 
-import { useEffect, useState, type FormEvent, Suspense } from "react";
+import { useEffect, useRef, useState, type FormEvent, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { CATEGORIES as ALL_CATEGORIES, CATEGORY_LABELS } from "@/lib/constants";
 import { ButtonLink } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
-import { IID_PATTERN, MID_PATTERN } from "@/components/ui/SearchBar";
+import { idHref, searchHref } from "@/components/ui/SearchBar";
 import { CompanyCard, ProductCard, type CompanyCardData, type ProductCardData } from "@/components/registry/RegistryCards";
 import { registryBrowseEnabled } from "@/components/registry/visibility";
 
@@ -46,6 +46,8 @@ function SearchPageContent() {
   const [results, setResults] = useState<SearchResult[]>([]);
   const [total, setTotal] = useState(0);
   const [matchedCompanies, setMatchedCompanies] = useState<CompanyResult[]>([]);
+  const [suggestions, setSuggestions] = useState<string[]>([]);
+  const latestSearch = useRef(0);
   const [loading, setLoading] = useState(false);
   const [searched, setSearched] = useState(false);
 
@@ -60,15 +62,14 @@ function SearchPageContent() {
       loadRecommendations();
       return;
     }
-    if (IID_PATTERN.test(initialQ)) {
-      router.replace(`/p/${encodeURIComponent(initialQ.toUpperCase())}`);
-      return;
-    }
-    if (MID_PATTERN.test(initialQ)) {
-      router.replace(`/manufacturer/${encodeURIComponent(initialQ.toUpperCase())}`);
+    const idPage = idHref(initialQ);
+    if (idPage) {
+      router.replace(idPage);
       return;
     }
     doSearch(initialQ);
+    // Left before the answer came: ignore it, or it could still redirect.
+    return ignoreAnswer;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [initialQ]);
 
@@ -90,46 +91,49 @@ function SearchPageContent() {
     }
   }
 
+  function ignoreAnswer() {
+    latestSearch.current++;
+  }
+
   async function doSearch(q: string) {
+    // A slow answer to an earlier search must not replace the newer one.
+    const thisSearch = ++latestSearch.current;
     setLoading(true);
     setSearched(true);
+    let json: {
+      data?: SearchResult[];
+      companies?: CompanyResult[];
+      id_match?: { type: "product" | "company"; id: string } | null;
+      suggestions?: string[];
+      meta?: { total: number };
+    } = {};
     try {
-      const [res, compRes] = await Promise.all([
-        fetch(`${API_BASE}/public/search?q=${encodeURIComponent(q)}&per_page=30`),
-        // Manufacturer matches come from the public company list (same API the browse view uses).
-        fetch(`${API_BASE}/public/companies`).catch(() => null),
-      ]);
-      const json = await res.json();
-      setResults(json.data ?? []);
-      setTotal(json.meta?.total ?? 0);
-      const compJson = compRes && compRes.ok ? await compRes.json() : { data: [] };
-      const needle = q.trim().toLowerCase();
-      setMatchedCompanies(
-        ((compJson.data ?? []) as CompanyResult[]).filter((c) => c.display_name.toLowerCase().includes(needle)),
-      );
+      const res = await fetch(`${API_BASE}/public/search?q=${encodeURIComponent(q)}&per_page=30`);
+      json = await res.json();
     } catch {
-      setResults([]);
-      setTotal(0);
-      setMatchedCompanies([]);
-    } finally {
-      setLoading(false);
+      // shown as no results
     }
+    if (thisSearch !== latestSearch.current) return;
+    // The query is the ID of exactly one page: open it.
+    if (json.id_match) {
+      router.replace(`/${json.id_match.type === "product" ? "p" : "manufacturer"}/${encodeURIComponent(json.id_match.id)}`);
+      return;
+    }
+    setResults(json.data ?? []);
+    setTotal(json.meta?.total ?? 0);
+    setMatchedCompanies(json.companies ?? []);
+    setSuggestions(json.suggestions ?? []);
+    setLoading(false);
   }
 
   function handleSubmit(e: FormEvent) {
     e.preventDefault();
     const q = query.trim();
-    if (!q) return;
-    if (IID_PATTERN.test(q)) {
-      router.push(`/p/${encodeURIComponent(q.toUpperCase())}`);
-      return;
-    }
-    if (MID_PATTERN.test(q)) {
-      router.push(`/manufacturer/${encodeURIComponent(q.toUpperCase())}`);
-      return;
-    }
-    router.push(`/search?q=${encodeURIComponent(q)}`);
-    doSearch(q);
+    const href = searchHref(q);
+    if (!href) return;
+    // A new query is searched by the effect above once the address changes.
+    if (q === initialQ) doSearch(q);
+    else router.push(href);
   }
 
   const showRecommendations = !initialQ;
@@ -258,7 +262,25 @@ function SearchPageContent() {
               <EmptyState
                 icon="search"
                 title={`No results for "${queryLabel}"`}
-                description="Try a different name or brand, or paste an Identification ID (IID-XXXX-XXXX) or Manufacturer ID (MID-XXXX-XXXX) directly."
+                description={
+                  <>
+                    {suggestions.length > 0 && (
+                      <span className="block mb-2 text-base text-slate-700">
+                        Did you mean{" "}
+                        {suggestions.map((s, i) => (
+                          <span key={s}>
+                            {i > 0 && (i === suggestions.length - 1 ? " or " : ", ")}
+                            <Link href={searchHref(s) ?? "/search"} data-no-i18n className="font-medium text-accent hover:underline">
+                              {s}
+                            </Link>
+                          </span>
+                        ))}
+                        ?
+                      </span>
+                    )}
+                    Try a different name or brand, or paste an ID. IDs look like IID-XXXX-XXXX (product) or MID-XXXX-XXXX (manufacturer).
+                  </>
+                }
                 action={<ButtonLink href="/lookup" variant="secondary">Look up an ID</ButtonLink>}
               />
             )}

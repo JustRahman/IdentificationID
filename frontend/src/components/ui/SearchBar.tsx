@@ -5,9 +5,6 @@ import { useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { Tabs } from "./Tabs";
 
-export const IID_PATTERN = /^IID-[A-Z0-9]{4}-[A-Z0-9]{4}$/i;
-export const MID_PATTERN = /^MID-[A-Z0-9]{4}-[A-Z0-9]{4}$/i;
-
 export type SearchMode = "product" | "company" | "id";
 
 const MODES: { id: SearchMode; label: string; placeholder: string }[] = [
@@ -16,21 +13,34 @@ const MODES: { id: SearchMode; label: string; placeholder: string }[] = [
   { id: "id", label: "ID", placeholder: "IID-XXXX-XXXX or MID-XXXX-XXXX" },
 ];
 
+/** "iid gfv7_saev" -> "IIDGFV7SAEV" */
+const plain = (raw: string) => raw.toUpperCase().replace(/[^A-Z0-9]/g, "");
+
+/**
+ * Page of a complete ID, typed with or without dashes, spaces, dots or underscores.
+ * Null when it is not clearly an ID (no IID / MID in front, or a 0, 1, I or O that IDs
+ * never have): the search API works those out, and /search opens the page if there is one.
+ */
+export function idHref(raw: string): string | null {
+  // "MID" needs a separator after it and a digit, or it could be normal text ("midsummer24").
+  const m = /^\s*(IID[\W_]*|MID[\W_]+(?=.*\d))([A-HJ-NP-Z2-9]{4})[\W_]*([A-HJ-NP-Z2-9]{4})\s*$/.exec(raw.toUpperCase());
+  if (!m) return null;
+  const prefix = m[1].slice(0, 3);
+  return `/${prefix === "IID" ? "p" : "manufacturer"}/${prefix}-${m[2]}-${m[3]}`;
+}
+
 /** Where a query goes. IDs open their page directly; text goes to /search?q=. */
 export function searchHref(raw: string): string | null {
   const q = raw.trim();
   if (!q) return null;
-  if (IID_PATTERN.test(q)) return `/p/${encodeURIComponent(q.toUpperCase())}`;
-  if (MID_PATTERN.test(q)) return `/manufacturer/${encodeURIComponent(q.toUpperCase())}`;
-  return `/search?q=${encodeURIComponent(q)}`;
+  return idHref(q) ?? `/search?q=${encodeURIComponent(q)}`;
 }
 
 /**
  * Registry search with Product / Company / ID modes and clickable example IDs.
  *   <SearchBar size="lg" examples={["IID-GGX3-794V"]} />
  *   <SearchBar size="md" showModes={false} />
- * Routing (unchanged from the old homepage): IID-... -> /p/<id>, MID-... -> /manufacturer/<id>,
- * anything else -> /search?q=<text>.
+ * Routing: IID-... -> /p/<id>, MID-... -> /manufacturer/<id>, anything else -> /search?q=<text>.
  */
 export function SearchBar({
   size = "lg",
@@ -61,7 +71,7 @@ export function SearchBar({
     e.preventDefault();
     const q = query.trim();
     if (!q) return;
-    if (mode === "id" && !IID_PATTERN.test(q) && !MID_PATTERN.test(q)) {
+    if (mode === "id" && !/^(IID|MID)?[A-Z0-9]{8}$/.test(plain(q))) {
       setError("IDs look like IID-XXXX-XXXX (product) or MID-XXXX-XXXX (manufacturer). Searching the registry instead.");
     }
     const href = searchHref(q);

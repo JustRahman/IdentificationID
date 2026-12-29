@@ -11,7 +11,7 @@ from dataclasses import dataclass
 from datetime import date
 from typing import Optional
 
-from sqlalchemy import select
+from sqlalchemy import ColumnElement, and_, exists, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.exceptions import AppException
@@ -64,6 +64,23 @@ def membership_for(company: Company, sub: Optional[Subscription]) -> Membership:
         paid_until=paid_until,
         # A cancelled subscription can still carry a future date - cap at today.
         last_active=None if active or not paid_until else min(paid_until, today),
+    )
+
+
+def active_membership_filter() -> ColumnElement[bool]:
+    """WHERE clause for Company: same rule as membership_for(...).active."""
+    today = date.today()
+    return or_(
+        and_(
+            Company.registry_active.is_(True),
+            or_(Company.registry_paid_until.is_(None), Company.registry_paid_until >= today),
+        ),
+        exists().where(
+            Subscription.company_id == Company.id,
+            Subscription.plan.in_(PLANS_WITH_MEMBERSHIP),
+            Subscription.status == SubscriptionStatus.active,
+            Subscription.paid_until >= today,
+        ),
     )
 
 

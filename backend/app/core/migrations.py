@@ -4,8 +4,13 @@ create_all only creates missing tables, not missing columns, so new columns,
 types and triggers on existing tables are added here.
 """
 
+import logging
+
 from sqlalchemy import text
+from sqlalchemy.exc import DBAPIError
 from sqlalchemy.ext.asyncio import AsyncConnection
+
+logger = logging.getLogger(__name__)
 
 MIGRATIONS = (
     "ALTER TABLE products ADD COLUMN IF NOT EXISTS view_count INTEGER NOT NULL DEFAULT 0",
@@ -95,6 +100,48 @@ MIGRATIONS = (
 )
 
 
+# Fuzzy public search (services/search.py). Each table gets a search_text column that
+# Postgres keeps up to date by itself, plus trigram indexes on it.
+SEARCH_COLUMNS = {
+    "products": "coalesce(name, '') || ' ' || coalesce(brand, '') || ' ' || coalesce(model, '') || ' ' || "
+                "coalesce(nullif(category, 'other'), '') || ' ' || coalesce(identification_id, '')",
+    "companies": "coalesce(display_name, '') || ' ' || coalesce(legal_name, '') || ' ' || "
+                 "coalesce(brands::text, '') || ' ' || coalesce(manufacturer_id, '')",
+    "product_translations": "coalesce(short_description, '') || ' ' || coalesce(full_description, '')",
+}
+
+SEARCH_MIGRATIONS = (
+    "CREATE EXTENSION IF NOT EXISTS pg_trgm",
+    "CREATE EXTENSION IF NOT EXISTS unaccent",
+    # Lowercase, no accents, punctuation to single spaces, one space in front:
+    # "USB-C  Şti" -> " usb c sti". The leading space lets '% word%' mean "starts a word".
+    r"""CREATE OR REPLACE FUNCTION search_norm(value text) RETURNS text
+        LANGUAGE sql IMMUTABLE PARALLEL SAFE AS $$
+          SELECT ' ' || btrim(regexp_replace(
+            lower(public.unaccent('public.unaccent'::regdictionary, normalize(value, NFKC))),
+            '[\s!-/\:-@\[-`{-~\u00A0-\u00BF\u2010-\u206F\u3000-\u303F]+', ' ', 'g'))
+        $$""",
+    *(
+        stmt
+        for table, source in SEARCH_COLUMNS.items()
+        for stmt in (
+            f"ALTER TABLE {table} ADD COLUMN IF NOT EXISTS search_text TEXT "
+            f"GENERATED ALWAYS AS (search_norm({source})) STORED",
+            f"CREATE INDEX IF NOT EXISTS ix_{table}_search_text ON {table} USING gin (search_text gin_trgm_ops)",
+        )
+    ),
+    "CREATE INDEX IF NOT EXISTS ix_products_company_id ON products (company_id)",
+)
+
+
 async def run_migrations(conn: AsyncConnection) -> None:
     for stmt in MIGRATIONS:
         await conn.execute(text(stmt))
+    # All or nothing, and never stops the app from starting: without these,
+    # search falls back to plain matching.
+    try:
+        async with conn.begin_nested():
+            for stmt in SEARCH_MIGRATIONS:
+                await conn.exec_driver_sql(stmt)
+    except DBAPIError:
+        logger.exception("Fuzzy search is off: its database setup failed")

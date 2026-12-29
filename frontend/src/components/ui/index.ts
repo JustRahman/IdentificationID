@@ -8,7 +8,7 @@ export type { Fact } from "./FactList";
 export { FactBox } from "./FactBox";
 export { Tabs } from "./Tabs";
 export type { TabItem } from "./Tabs";
-export { SearchBar, searchHref, IID_PATTERN, MID_PATTERN } from "./SearchBar";
+export { SearchBar, searchHref, idHref } from "./SearchBar";
 export type { SearchMode } from "./SearchBar";
 export { Card } from "./Card";
 export { Container, Section } from "./Container";

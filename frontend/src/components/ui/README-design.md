@@ -76,7 +76,7 @@ Every company gets the same grey "Registered Manufacturer" badge: no green and n
 <Tabs variant="segmented" ... />                         // compact switcher
 ```
 
-**SearchBar** - Product / Company / ID modes. Routing: `IID-...` -> `/p/<id>`, `MID-...` -> `/manufacturer/<id>`, text -> `/search?q=`. Pass only REAL registry IDs as `examples`.
+**SearchBar** - Product / Company / ID modes. Routing: `IID-...` -> `/p/<id>`, `MID-...` -> `/manufacturer/<id>`, text -> `/search?q=`. IDs work with or without dashes. Pass only REAL registry IDs as `examples`.
 ```tsx
 <SearchBar size="lg" examples={["IID-GGX3-794V"]} exampleHint="IDs look like IID-XXXX-XXXX" />
 <SearchBar size="md" showModes={false} />
