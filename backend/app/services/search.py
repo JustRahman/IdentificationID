@@ -44,7 +44,7 @@ DESCRIPTION = literal_column("product_translations.search_text", Text)
 class Found:
     products: list[Product] = field(default_factory=list)
     total: int = 0
-    companies: list[tuple[Company, int]] = field(default_factory=list)
+    companies: list[tuple[Company, int, bool]] = field(default_factory=list)  # company, products, active member
     id_match: dict | None = None
     suggestions: list[str] = field(default_factory=list)
 
@@ -96,7 +96,10 @@ async def _by_id(prefix: str | None, body: str, db: AsyncSession) -> Found:
             Company.manufacturer_id.in_(_spellings("MID", body)), public_company_filter()
         ))
         # Same rule as the manufacturer page: it stays up after a membership lapses.
-        found.companies = [(c, n) for c, n in rows if (await get_membership(c, db)).ever_active]
+        for company, count in rows.all():
+            membership = await get_membership(company, db)
+            if membership.ever_active:
+                found.companies.append((company, count, membership.active))
     if len(found.products) + len(found.companies) == 1:
         found.id_match = (
             {"type": "product", "id": found.products[0].identification_id} if found.products
@@ -147,14 +150,23 @@ def _matches(doc, word: str):
     return or_(*options)
 
 
-def _company_matches(word: str):
+def _company_matches(doc, word: str):
     code = COUNTRY_CODES.get(word)
-    return or_(_matches(COMPANY_TEXT, word), Company.country_code == code) if code else _matches(COMPANY_TEXT, word)
+    return or_(_matches(doc, word), Company.country_code == code) if code else _matches(doc, word)
+
+
+def _shown_company_text():
+    """Legal name and brands are hidden once a membership lapses, so they must not be findable."""
+    shown = func.search_norm(Company.display_name + " " + func.coalesce(Company.manufacturer_id, ""))
+    return case((active_membership_filter(), COMPANY_TEXT), else_=shown)
 
 
 def _products_with(word: str):
     """IDs of products where the word matches somewhere. One index lookup per table."""
-    companies = select(Company.id).where(_company_matches(word))
+    companies = select(Company.id).where(
+        _company_matches(COMPANY_TEXT, word),  # uses the index
+        _company_matches(_shown_company_text(), word),
+    )
     places = [
         select(Product.id).where(_matches(PRODUCT_TEXT, word)),
         # Long texts: no close spellings here, that is slow and finds too much.
@@ -220,16 +232,16 @@ async def _load(query, order, page: int, per_page: int, db: AsyncSession) -> tup
 async def _by_words(whole: str, words: list[str], page: int, per_page: int, db: AsyncSession) -> Found:
     products, total = await _load(
         _public_products(Product).where(*(Product.id.in_(_products_with(w)) for w in words)),
-        [_score(Product.name, whole, words, PRODUCT_TEXT, COMPANY_TEXT).desc()],
+        [_score(Product.name, whole, words, PRODUCT_TEXT, _shown_company_text()).desc()],
         page, per_page, db,
     )
     companies = await db.execute(
         _listed_companies(Company, _product_count())
-        .where(*(_company_matches(w) for w in words))
+        .where(*(_company_matches(COMPANY_TEXT, w) for w in words))
         .order_by(_score(Company.display_name, whole, words, COMPANY_TEXT).desc(), Company.display_name)
         .limit(MAX_COMPANIES)
     )
-    return Found(products=products, total=total, companies=[(c, n) for c, n in companies])
+    return Found(products=products, total=total, companies=[(c, n, True) for c, n in companies])
 
 
 async def _closest(words: list[str], sources: list, minimum: float, db: AsyncSession) -> list[str]:
@@ -270,7 +282,7 @@ async def _plain(q: str, page: int, per_page: int, db: AsyncSession) -> Found:
         _listed_companies(Company, _product_count()).where(has(Company.display_name))
         .order_by(Company.display_name).limit(MAX_COMPANIES)
     )
-    return Found(products=products, total=total, companies=[(c, n) for c, n in companies])
+    return Found(products=products, total=total, companies=[(c, n, True) for c, n in companies])
 
 
 async def search(q: str, page: int, per_page: int, db: AsyncSession) -> Found:

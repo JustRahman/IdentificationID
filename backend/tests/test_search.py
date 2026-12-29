@@ -274,6 +274,26 @@ def test_companies_without_membership_are_not_listed():
     assert answers[TOWELS]["id_match"] == {"type": "company", "id": TOWELS}
 
 
+def test_lapsed_company_keeps_its_private_fields_private():
+    """Its page hides the website, logo, legal name and brands, so search does too."""
+    lapsed_id, product_id = "MID-T9GX-TEST", "IID-L2QX-LAPS"
+
+    async def lapse(db, towels):
+        c = await add_company(db, "Lapsed Example", lapsed_id, "DE", legal_name="Secretlegal GmbH",
+                              brands=["Secretbrand"], website="https://secret.example.com",
+                              logo_url="https://secret.example.com/logo.png", registry_active=False,
+                              registry_paid_until=date(2020, 1, 1))
+        await add_product(db, c, product_id, "Plain widget")
+
+    hidden = ["secretlegal", "secretlegl", "secretbrand", "secret brand", "widget secretlegal"]
+    answers = search([*hidden, lapsed_id, "lapsed", "lapsd example", "widget germany"], lapse)
+    assert {q: iids(answers[q]) for q in hidden} == {q: [] for q in hidden}
+    assert "secret" not in str(answers[lapsed_id]).lower()
+    assert mids(answers[lapsed_id]) == [lapsed_id]
+    # What the product page still shows about the company keeps working.
+    assert all(iids(answers[q]) == [product_id] for q in ("lapsed", "lapsd example", "widget germany"))
+
+
 def test_ranking():
     async def add(db, towels):
         c = await add_company(db, "Rank Example", "MID-T7GX-TEST", "DE")

@@ -192,11 +192,12 @@ async def search_registry(
                 "display_name": c.display_name,
                 "manufacturer_id": c.manufacturer_id,
                 "country_code": c.country_code,
-                "website": c.website,
-                "logo_url": c.logo_url,
+                # Hidden after a lapse, like on the manufacturer page.
+                "website": c.website if active else None,
+                "logo_url": c.logo_url if active else None,
                 "product_count": count,
             }
-            for c, count in found.companies
+            for c, count, active in found.companies
         ],
         "id_match": found.id_match,
         "suggestions": found.suggestions,
