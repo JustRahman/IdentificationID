@@ -60,7 +60,7 @@ export default function TutorialPage() {
               </p>
             </div>
             <div className="rounded-2xl border border-slate-200 bg-slate-50 p-6">
-              <p className="text-base font-semibold text-slate-900">Registration is free until July 1, 2027.</p>
+              <p className="text-base font-semibold text-slate-900">Registration is free until December 31, 2027.</p>
               <p className="mt-2 text-sm text-slate-600">No card needed.</p>
               <ButtonLink href="/register" className="mt-5 w-full justify-center">
                 Register free <ArrowRight />

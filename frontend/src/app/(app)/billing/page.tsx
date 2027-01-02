@@ -33,7 +33,7 @@ interface RegistryData {
 
 function fmtDate(iso: string | null | undefined): string {
   if (!iso) return "";
-  // Date-only values ("2027-07-01") are UTC midnight; format in UTC so they don't shift a day back.
+  // Date-only values ("2027-12-31") are UTC midnight; format in UTC so they don't shift a day back.
   const d = new Date(iso);
   return isNaN(d.getTime()) ? iso : d.toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" });
 }

@@ -37,7 +37,7 @@ export function HomeHero({ preview, examples }: { preview: ProductData | null; e
               <span className="hidden sm:inline rounded-full bg-linear-to-r from-blue-600 to-violet-600 text-white text-xs font-semibold px-2.5 py-0.5">
                 Manufacturers
               </span>
-              <span className="pl-1.5 sm:pl-0 font-medium">Free for manufacturers and brands until July 1, 2027</span>
+              <span className="pl-1.5 sm:pl-0 font-medium">Free for manufacturers and brands until December 31, 2027</span>
               <svg className="w-3.5 h-3.5 text-violet-500 group-hover:translate-x-0.5 transition-transform" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth={1.9} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d="M6 4l4 4-4 4" />
               </svg>

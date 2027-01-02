@@ -71,7 +71,7 @@ class Settings(BaseSettings):
     # IndexNow key (public, matches frontend/public/<key>.txt). Empty = disabled.
     indexnow_key: str = "faa6862024fb6de7d762af70925ae36f"
     # Free registration (Manufacturer ID + 3 products) for everyone who joins before this date
-    founding_free_until: str = "2027-07-01"
+    founding_free_until: str = "2027-12-31"
 
     # CORS
     frontend_url: str = "http://localhost:3000"

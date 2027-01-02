@@ -97,6 +97,11 @@ MIGRATIONS = (
            SELECT 1 FROM subscriptions s
            WHERE s.company_id = c.id AND s.plan IN ('popular', 'best_value', 'enterprise')
          )""",
+    # Free registration extended from July 1, 2027 to December 31, 2027 (Jan 2027):
+    # move companies already on the free offer to the new date. Runs once in effect.
+    """UPDATE companies SET registry_paid_until = DATE '2027-12-31'
+       WHERE founding_member_since IS NOT NULL
+         AND registry_paid_until = DATE '2027-07-01'""",
 )
 
 

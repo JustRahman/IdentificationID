@@ -22,7 +22,7 @@ const FAQ = [
   },
   {
     q: "What does free registration include?",
-    a: "A permanent Manufacturer ID, a public company page and 3 products with Identification IDs and QR codes, free until July 1, 2027. No card is needed and there is no automatic charge. Manufacturers registered before July 1, 2027 stay in the registry permanently.",
+    a: "A permanent Manufacturer ID, a public company page and 3 products with Identification IDs and QR codes, free until December 31, 2027. No card is needed and there is no automatic charge. Manufacturers registered before December 31, 2027 stay in the registry permanently.",
   },
   {
     q: "Who publishes the information on a page?",
@@ -108,7 +108,7 @@ export function FaqAndCta() {
             <div>
               <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight text-white leading-[1.1] text-balance">
                 Put your company in the global registry.{" "}
-                <span className="text-cyan-100">Free until July 1, 2027.</span>
+                <span className="text-cyan-100">Free until December 31, 2027.</span>
               </h2>
               <p className="mt-4 text-white/90 leading-relaxed">
                 Get your Manufacturer ID and your first 3 product pages. No card needed, no automatic charge.

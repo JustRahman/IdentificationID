@@ -75,7 +75,7 @@ const BENEFITS: { tone: Tone; icon: keyof typeof ICONS; title: string; desc: str
   {
     tone: "amber",
     icon: "gift",
-    title: "Free until July 1, 2027",
+    title: "Free until December 31, 2027",
     desc: "Manufacturer ID and 3 products. No card needed and no automatic charge.",
   },
 ];

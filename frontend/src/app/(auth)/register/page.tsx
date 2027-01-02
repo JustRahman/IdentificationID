@@ -40,7 +40,7 @@ export default function RegisterPage() {
       <h1 className="text-xl font-semibold tracking-tight text-slate-900 mb-1 text-center">Create account</h1>
       <p className="text-sm text-slate-500 text-center mb-5">Start managing your products</p>
       <div className="mb-6 rounded-xl border border-blue-100 bg-blue-50/60 px-4 py-3 text-sm text-slate-700 leading-relaxed">
-        <p className="font-medium text-slate-900">Free manufacturer or brand registration until July 1, 2027</p>
+        <p className="font-medium text-slate-900">Free manufacturer or brand registration until December 31, 2027</p>
         <p className="mt-0.5 text-slate-600">Manufacturer ID + 3 products. No card, no automatic charge. Brands that produce at partner factories can register too.</p>
       </div>
       {error && (

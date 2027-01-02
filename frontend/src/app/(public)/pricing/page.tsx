@@ -13,8 +13,8 @@ const FREE_INCLUDES = [
   "Permanent Manufacturer ID and public company page",
   "3 product pages, each with an Identification ID and QR code",
   "No card needed, no automatic charge",
-  "Registered before July 1, 2027? Your company stays in the registry permanently",
-  "After July 1, 2027 your Manufacturer ID and product pages stay online; a paid membership is needed only to add or edit products",
+  "Registered before December 31, 2027? Your company stays in the registry permanently",
+  "After December 31, 2027 your Manufacturer ID and product pages stay online; a paid membership is needed only to add or edit products",
 ];
 
 export default function PricingPage() {
@@ -27,11 +27,11 @@ export default function PricingPage() {
       a: "No. Free registration (Manufacturer ID + 3 products) needs no card and no payment details are collected during the free period. Nothing is charged automatically.",
     },
     {
-      q: "What happens on July 1, 2027?",
+      q: "What happens on December 31, 2027?",
       a: (
         <>
           You decide whether to keep an active membership: ${monthly}/month or ${annual}/year. We will contact you with the
-          options before then. Manufacturers registered before July 1, 2027 stay in the registry permanently. See the{" "}
+          options before then. Manufacturers registered before December 31, 2027 stay in the registry permanently. See the{" "}
           <Link href="/founding-manufacturers" className="text-accent hover:underline underline-offset-4">offer terms</Link>.
         </>
       ),
@@ -74,7 +74,7 @@ export default function PricingPage() {
         eyebrow="Pricing"
         title="Start free."
         muted="Pay only when your catalog grows."
-        description="Manufacturers register free until July 1, 2027. Add a paid plan only if you need more products. Consumers always look up products for free."
+        description="Manufacturers register free until December 31, 2027. Add a paid plan only if you need more products. Consumers always look up products for free."
       />
 
       {/* 1. Free offer - the one elevated card */}
@@ -87,11 +87,11 @@ export default function PricingPage() {
                 <Badge tone="info">Free for manufacturers and brands</Badge>
                 <h2 className="mt-5 text-2xl sm:text-3xl font-semibold tracking-tight text-slate-900 leading-tight text-balance">
                   Manufacturer ID + 3 products
-                  <span className="block text-slate-400">free until July 1, 2027</span>
+                  <span className="block text-slate-400">free until December 31, 2027</span>
                 </h2>
                 <div className="mt-6 flex items-baseline gap-2">
                   <span className="text-5xl font-semibold tracking-tight text-slate-900 tabular-nums">$0</span>
-                  <span className="text-sm text-slate-500">until July 1, 2027</span>
+                  <span className="text-sm text-slate-500">until December 31, 2027</span>
                 </div>
                 <CheckList items={FREE_INCLUDES} className="mt-7" />
                 <div className="mt-8 flex flex-col sm:flex-row gap-3">
@@ -109,7 +109,7 @@ export default function PricingPage() {
                   className="mt-3"
                   items={[
                     { label: "Payment at signup", value: "$0 - no card" },
-                    { label: "Free until", value: "July 1, 2027" },
+                    { label: "Free until", value: "December 31, 2027" },
                     { label: "Products included", value: "3" },
                     { label: "Automatic charge", value: "None" },
                     { label: "Stay in the registry", value: "Permanently" },

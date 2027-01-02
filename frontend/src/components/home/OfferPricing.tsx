@@ -10,8 +10,8 @@ const FREE_INCLUDES = [
   "Permanent Manufacturer ID and public company page",
   "3 product pages, each with an Identification ID and QR code",
   "No card needed, no automatic charge",
-  "Registered before July 1, 2027? Your company stays in the registry permanently",
-  "After July 1, 2027 your Manufacturer ID and product pages stay online; a paid membership is needed only to add or edit products",
+  "Registered before December 31, 2027? Your company stays in the registry permanently",
+  "After December 31, 2027 your Manufacturer ID and product pages stay online; a paid membership is needed only to add or edit products",
 ];
 
 const CHECK_COLORS = ["bg-blue-600", "bg-violet-600", "bg-emerald-600", "bg-amber-500"];
@@ -38,16 +38,16 @@ export function OfferPricing() {
           <div className="relative rounded-[15px] bg-white p-7 sm:p-9 overflow-hidden">
             {/* ribbon */}
             <span className="absolute top-0 right-0 rounded-bl-2xl bg-linear-to-r from-blue-600 via-violet-600 to-fuchsia-600 px-4 py-2 text-xs font-semibold text-white shadow-sm">
-              Free until July 1, 2027
+              Free until December 31, 2027
             </span>
             <Badge tone="info">Free for manufacturers and brands</Badge>
             <h3 className="mt-5 text-2xl sm:text-3xl font-semibold tracking-tight text-slate-900 leading-tight">
               Manufacturer ID + 3 products
-              <span className="block text-slate-400">free until July 1, 2027</span>
+              <span className="block text-slate-400">free until December 31, 2027</span>
             </h3>
             <div className="mt-6 flex items-baseline gap-2">
               <span className={`text-6xl font-bold tracking-tight tabular-nums ${BRAND_GRADIENT_TEXT}`}>$0</span>
-              <span className="text-sm text-slate-500">until July 1, 2027</span>
+              <span className="text-sm text-slate-500">until December 31, 2027</span>
             </div>
             <ul className="mt-7 space-y-3">
               {FREE_INCLUDES.map((f, i) => (

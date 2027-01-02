@@ -8,9 +8,9 @@ import { PlayIcon } from "@/components/video/PlayIcon";
 import { CheckList } from "@/components/marketing/CheckList";
 
 export const metadata = {
-  title: "Free registration until July 1, 2027 - Identification ID",
+  title: "Free registration until December 31, 2027 - Identification ID",
   description:
-    "Free manufacturer or brand registration on Identification ID: Manufacturer ID + 3 products free until July 1, 2027. No card needed, no automatic charge. Manufacturers registered before July 1, 2027 stay in the registry permanently.",
+    "Free manufacturer or brand registration on Identification ID: Manufacturer ID + 3 products free until December 31, 2027. No card needed, no automatic charge. Manufacturers registered before December 31, 2027 stay in the registry permanently.",
 };
 
 const INCLUDED = [
@@ -23,12 +23,12 @@ const INCLUDED = [
 ];
 
 const RULES: [string, string][] = [
-  ["Who can join", "Any manufacturer or brand owner that registers before July 1, 2027, including brands that produce at partner factories"],
-  ["Free until", "July 1, 2027"],
+  ["Who can join", "Any manufacturer or brand owner that registers before December 31, 2027, including brands that produce at partner factories"],
+  ["Free until", "December 31, 2027"],
   ["What's free", "Manufacturer ID, public company profile and 3 products with Identification IDs, pages and QR codes"],
   ["Payment at signup", "$0 - no card needed"],
-  ["Stay in the registry", "Manufacturers registered before July 1, 2027 always stay in the registry: the Manufacturer ID, product pages and QR codes are permanent"],
-  ["After July 1, 2027", `You decide whether to keep an active membership: $${REGISTRY_MEMBERSHIP.priceCents / 100}/month or $${REGISTRY_MEMBERSHIP.annualPriceCents / 100}/year. We will contact you with the options before then`],
+  ["Stay in the registry", "Manufacturers registered before December 31, 2027 always stay in the registry: the Manufacturer ID, product pages and QR codes are permanent"],
+  ["After December 31, 2027", `You decide whether to keep an active membership: $${REGISTRY_MEMBERSHIP.priceCents / 100}/month or $${REGISTRY_MEMBERSHIP.annualPriceCents / 100}/year. We will contact you with the options before then`],
   ["Automatic charge", "None. Nothing renews unless you choose to pay"],
   ["If you don't continue", "Your Manufacturer ID, product pages and QR codes keep working; your profile is marked Inactive and editing pauses until you renew"],
   ["Limit", "One free registration per company (legal entity)"],
@@ -47,7 +47,7 @@ export default function FoundingManufacturersPage() {
         crumbs={[{ label: "Pricing", href: "/pricing" }, { label: "Free registration" }]}
         eyebrow="Free registration offer"
         title="Register your company or brand"
-        muted="free until July 1, 2027."
+        muted="free until December 31, 2027."
         description="Join the manufacturers building a global encyclopedia of manufacturers and products - a Wikipedia-style directory where product information comes directly from the manufacturer."
         actions={
           <>
@@ -93,7 +93,7 @@ export default function FoundingManufacturersPage() {
           <aside className="order-1 lg:order-2 lg:sticky lg:top-24">
             <div className="relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-7 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_12px_32px_-12px_rgba(15,23,42,0.18)]">
               <div aria-hidden="true" className="absolute inset-x-0 top-0 h-1 bg-accent" />
-              <p className="text-sm font-medium text-slate-500">Free until July 1, 2027</p>
+              <p className="text-sm font-medium text-slate-500">Free until December 31, 2027</p>
               <p className="mt-2 flex items-baseline gap-2">
                 <span className="text-5xl font-semibold tracking-tight text-slate-900 tabular-nums">$0</span>
                 <span className="text-sm text-slate-500">no card needed</span>

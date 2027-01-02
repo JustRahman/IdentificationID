@@ -41,7 +41,7 @@ const faqs = [
     items: [
       {
         q: "How do I register my products?",
-        a: "Create an account, set up your company profile, then register your products - upload PDF manuals and photos, and each product gets its unique Identification ID. Until July 1, 2027 your Manufacturer ID and first 3 products are free with no card needed; for more products choose a plan and complete the payment, then publish your product pages.",
+        a: "Create an account, set up your company profile, then register your products - upload PDF manuals and photos, and each product gets its unique Identification ID. Until December 31, 2027 your Manufacturer ID and first 3 products are free with no card needed; for more products choose a plan and complete the payment, then publish your product pages.",
       },
       {
         q: "Can a brand without its own factory register?",
@@ -65,7 +65,7 @@ const faqs = [
       },
       {
         q: "How much does it cost?",
-        a: "Registration is free until July 1, 2027: Manufacturer ID + 3 products, no card needed and no automatic charge. Manufacturers registered before July 1, 2027 stay in the registry permanently. After that, or for more products, the Manufacturer Registry Membership is $5/month or $49/year. It includes your permanent Manufacturer ID, public profile, manufacturer QR code, API visibility, basic analytics, and your first 3 Product IDs at no additional cost. For more products: Standard $3 per product / mo (billed in addition to the membership), Popular $29/mo (up to 100 products), Best Value $99/mo (up to 500), Enterprise $299/mo (individual) - these three include the membership. Product plans are annual subscriptions - see the Pricing page. Looking up products is always free for consumers.",
+        a: "Registration is free until December 31, 2027: Manufacturer ID + 3 products, no card needed and no automatic charge. Manufacturers registered before December 31, 2027 stay in the registry permanently. After that, or for more products, the Manufacturer Registry Membership is $5/month or $49/year. It includes your permanent Manufacturer ID, public profile, manufacturer QR code, API visibility, basic analytics, and your first 3 Product IDs at no additional cost. For more products: Standard $3 per product / mo (billed in addition to the membership), Popular $29/mo (up to 100 products), Best Value $99/mo (up to 500), Enterprise $299/mo (individual) - these three include the membership. Product plans are annual subscriptions - see the Pricing page. Looking up products is always free for consumers.",
       },
       {
         q: "What happens if I don't renew my membership?",

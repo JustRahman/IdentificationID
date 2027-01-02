@@ -38,7 +38,7 @@ export function RegistryShowcase({ products, companies }: { products: FeaturedPr
           <EmptyState
             icon="building"
             title="The registry opened in 2026"
-            description="The first manufacturers are registering now. Register before July 1, 2027 and your company is listed free, permanently."
+            description="The first manufacturers are registering now. Register before December 31, 2027 and your company is listed free, permanently."
             action={<ButtonLink href="/register">Register your company</ButtonLink>}
           />
         )}

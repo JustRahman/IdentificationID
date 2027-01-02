@@ -239,15 +239,15 @@ function OnboardingInner() {
                   <Radio on={billing === "founding"} /> Free registration
                 </span>
                 <Badge tone="info" size="xs">
-                  {founding.spots_left != null ? `${founding.spots_left} spots left` : "Until July 1, 2027"}
+                  {founding.spots_left != null ? `${founding.spots_left} spots left` : "Until December 31, 2027"}
                 </Badge>
               </div>
               <p className="mt-3">
                 <span className="text-4xl font-semibold tracking-tight text-slate-900">$0</span>
-                <span className="text-sm text-slate-500 ml-1.5">until July 1, 2027</span>
+                <span className="text-sm text-slate-500 ml-1.5">until December 31, 2027</span>
               </p>
               <p className="text-sm text-slate-600 mt-2 leading-relaxed">
-                Manufacturer ID + 3 products. No card needed and no automatic charge. You stay in the registry permanently; after July 1, 2027 you decide whether to keep an active membership.{" "}
+                Manufacturer ID + 3 products. No card needed and no automatic charge. You stay in the registry permanently; after December 31, 2027 you decide whether to keep an active membership.{" "}
                 <a href="/founding-manufacturers" target="_blank" className="text-accent underline">Details</a>
               </p>
             </button>
@@ -350,7 +350,7 @@ function OnboardingInner() {
             </button>
           </div>
           <p className="text-xs text-slate-500 mt-3">
-            {billing === "founding" ? "Free until July 1, 2027, no payment details collected. " : ""}
+            {billing === "founding" ? "Free until December 31, 2027, no payment details collected. " : ""}
             Secure payment by Stripe. See our{" "}
             <a href="/legal/refund" target="_blank" className="text-accent hover:underline">Refund & Cancellation Policy</a>.
           </p>
